@@ -5,3 +5,198 @@ lastUpdated: "2026-11-22T16:00:00Z"
 summary: ""
 tags: ["software-development", "react"]
 ---
+
+In the previous post, we compared three approaches to handling form submissions: plain `onSubmit`,
+`onSubmit` with `useTransition`, and the `action` prop. In this post, we’ll explore how `useActionState` works
+with forms and compare it with using the `action` prop alone. Although `useActionState` isn’t limited to forms,
+we’ll focus on form submissions here.
+
+Let’s take the same newsletter subscription example from the first post.
+
+## Recap: Handling form submissions with the `action` prop
+
+```tsx
+import { startTransition, useState } from "react";
+import { useFormStatus } from "react-dom";
+
+// Track submission status to disable the button and show progress.
+function SubmitButton() {
+  const { pending } = useFormStatus();
+
+  return (
+    <button type="submit" disabled={pending}>
+      {pending ? "Subscribing..." : "Subscribe"}
+    </button>
+  );
+}
+
+// Show success or error messages, hiding them while submitting.
+function FormMessages({ error, success }: { error: string; success: boolean }) {
+  const { pending } = useFormStatus();
+
+  if (pending) return null;
+
+  return (
+    <>
+      {error && <p role="alert">{error}</p>}
+      {success && <p>Successfully subscribed!</p>}
+    </>
+  );
+}
+
+export default function NewsletterForm() {
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+
+  async function action(formData: FormData) {
+    const email = formData.get("email") as string;
+
+    setError("");
+    setSuccess(false);
+
+    try {
+      // Uses the mock subscribe() API defined above.
+      const result = await subscribe(email);
+
+      if (!result.success) {
+        startTransition(() => {
+          setError(result.error);
+        });
+        return;
+      }
+
+      startTransition(() => {
+        setSuccess(true);
+      });
+    } catch {
+      startTransition(() => {
+        setError("Something went wrong. Please try again.");
+      });
+    }
+  }
+
+  return (
+    <form action={action}>
+      <input type="email" name="email" placeholder="Enter your email" required />
+
+      <SubmitButton />
+      <FormMessages error={error} success={success} />
+    </form>
+  );
+}
+```
+
+We can notice here that to track pending state we had to reach for a separate hook (`useFormStatus`) and call in a child component. Also,
+in order to store error and success messages we had to create new state variables.
+
+## Background on `useActionState`
+
+`useActionState` is a hook that lets you run a function -called an Action - that can perform side effects,
+such as sending a request, and returns its result as state along with an `isPending` flag. In React, functions passed to
+`startTransition` are called Actions.
+
+Let’s look at the hook’s signature:
+
+```tsx
+const [state, dispatchAction, isPending] = useActionState(reducerAction, initialState, permalink);
+```
+
+`reducerAction` is the function we want to run. To trigger it, we call `dispatchAction` inside `startTransition`,
+or pass `dispatchAction` to a form’s `action` prop so React handles the Transition automatically.
+When we call `dispatchAction(payload)`, React calls `reducerAction(previousState, payload)`. On the first call, `previousState` is the `initialState`
+we supplied to the hook; on subsequent calls, it’s the value returned by the previous call. Whatever `reducerAction` returns becomes the hook’s new state.
+Let’s take a look at a basic example to see how we can use it:
+
+```tsx
+import { startTransition, useActionState } from "react";
+import { saveName } from "./api";
+
+export default function NameForm() {
+  const [state, dispatchAction, isPending] = useActionState(
+    async (previousState, payload) => {
+      await saveName(payload);
+      return `Saved ${payload}`;
+    },
+    ""
+  );
+
+return (
+
+<>
+<button
+disabled={isPending}
+onClick={() => {
+startTransition(() => {
+dispatchAction("Alex");
+});
+}} >
+{isPending ? "Saving..." : "Save name"}
+</button>
+<p>{state}</p>
+</>
+);
+}
+```
+
+Initially, `state` is an empty string. Clicking “Save name” calls `dispatchAction("Alex")`, so the Action receives `""` as
+ `previousState` and `"Alex"` as `payload`. While `saveName` runs, `isPending` is `true`, disabling the button and displaying “Saving...”. Once 
+ the Action returns, `state` becomes `"Saved Alex"`, which appears below the button, and `isPending` becomes `false`. If we click the button next time,
+  `previousState` will be `"Saved Alex"` (although we don’t’ use it here).
+
+## Handling form submission with `useActionState`
+
+```tsx
+import { useActionState } from "react";
+
+const initialState = {
+error: "",
+success: false,
+};
+
+export default function NewsletterForm() {
+ async function action(
+ _previousState: typeof initialState,
+    formData: FormData,
+  ) {
+    const email = formData.get("email") as string;
+
+    try {
+      // Uses the mock subscribe() API defined above.
+      const result = await subscribe(email);
+
+      if (!result.success) {
+        return { error: result.error, success: false };
+      }
+
+      return { error: "", success: true };
+    } catch {
+      return {
+        error: "Something went wrong. Please try again.",
+        success: false,
+      };
+    }
+
+}
+
+const [state, formAction, isPending] = useActionState(action, initialState);
+
+return (
+
+<form action={formAction}>
+<input type="email" name="email" placeholder="Enter your email" required />
+
+      <button type="submit" disabled={isPending}>
+        {isPending ? "Subscribing..." : "Subscribe"}
+      </button>
+
+      {!isPending && (
+        <>
+          {state.error && <p role="alert">{state.error}</p>}
+          {state.success && <p>Successfully subscribed!</p>}
+        </>
+      )}
+    </form>
+
+);
+}
+```
