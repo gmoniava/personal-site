@@ -1,14 +1,14 @@
 ---
 title: "useActionState"
-date: "2026-11-22T16:00:00Z"
-lastUpdated: "2026-11-22T16:00:00Z"
+date: "2026-11-28T16:00:00Z"
+lastUpdated: "2026-11-28T16:00:00Z"
 summary: ""
 tags: ["software-development", "react"]
 ---
 
-In the previous post, we compared three approaches to handling form submissions: plain `onSubmit`,
+In the previous [post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit), we compared three approaches to handling form submissions: plain `onSubmit`,
 `onSubmit` with `useTransition`, and the `action` prop. In this post, we’ll explore how `useActionState` works
-with forms and compare it with using the `action` prop alone. Although `useActionState` isn’t limited to forms,
+with forms and compare it with using the `action` prop. Although `useActionState` isn’t limited to forms,
 we’ll focus on form submissions here.
 
 Let’s take the same newsletter subscription example from the first post.
@@ -86,14 +86,16 @@ export default function NewsletterForm() {
 }
 ```
 
-We can notice here that to track pending state we had to reach for a separate hook (`useFormStatus`) and call in a child component. Also,
+We can notice here that to track pending state we had to reach for a separate hook (`useFormStatus`) and call in a child component of our form. Also,
 in order to store error and success messages we had to create new state variables.
 
 ## Background on `useActionState`
 
-`useActionState` is a hook that lets you run a function -called an Action - that can perform side effects,
-such as sending a request, and returns its result as state along with an `isPending` flag. In React, functions passed to
-`startTransition` are called Actions.
+Before we discuss `useActionState` in the context of forms or compare it with the `action` prop, let’s cover what it is and how it works.
+
+Basically, `useActionState` saves you from managing the result and pending status of a function (called an Action) yourself.
+You provide the function that does the work, and React keeps track of whether it’s running and stores the value it returns.
+Your component can then use those values to show progress and display the result.
 
 Let’s look at the hook’s signature:
 
@@ -102,46 +104,45 @@ const [state, dispatchAction, isPending] = useActionState(reducerAction, initial
 ```
 
 `reducerAction` is the function we want to run. To trigger it, we call `dispatchAction` inside `startTransition`,
-or pass `dispatchAction` to a form’s `action` prop so React handles the Transition automatically.
+or pass `dispatchAction` to a form’s `action` prop so React can call it in a Transition.
+
 When we call `dispatchAction(payload)`, React calls `reducerAction(previousState, payload)`. On the first call, `previousState` is the `initialState`
 we supplied to the hook; on subsequent calls, it’s the value returned by the previous call. Whatever `reducerAction` returns becomes the hook’s new state.
-Let’s take a look at a basic example to see how we can use it:
+
+To get an idea how it works let's look at basic example:
 
 ```tsx
 import { startTransition, useActionState } from "react";
 import { saveName } from "./api";
 
 export default function NameForm() {
-  const [state, dispatchAction, isPending] = useActionState(
-    async (previousState, payload) => {
-      await saveName(payload);
-      return `Saved ${payload}`;
-    },
-    ""
+  const [state, dispatchAction, isPending] = useActionState(async (previousState, payload) => {
+    await saveName(payload);
+    return `Saved ${payload}`;
+  }, "");
+
+  return (
+    <>
+      <button
+        disabled={isPending}
+        onClick={() => {
+          startTransition(() => {
+            dispatchAction("Alex");
+          });
+        }}
+      >
+        {isPending ? "Saving..." : "Save name"}
+      </button>
+      <p>{state}</p>
+    </>
   );
-
-return (
-
-<>
-<button
-disabled={isPending}
-onClick={() => {
-startTransition(() => {
-dispatchAction("Alex");
-});
-}} >
-{isPending ? "Saving..." : "Save name"}
-</button>
-<p>{state}</p>
-</>
-);
 }
 ```
 
 Initially, `state` is an empty string. Clicking “Save name” calls `dispatchAction("Alex")`, so the Action receives `""` as
- `previousState` and `"Alex"` as `payload`. While `saveName` runs, `isPending` is `true`, disabling the button and displaying “Saving...”. Once 
- the Action returns, `state` becomes `"Saved Alex"`, which appears below the button, and `isPending` becomes `false`. If we click the button next time,
-  `previousState` will be `"Saved Alex"` (although we don’t’ use it here).
+`previousState` and `"Alex"` as `payload`. While `saveName` runs, `isPending` is `true`, disabling the button and displaying “Saving...”. Once
+the Action returns, `state` becomes `"Saved Alex"`, which appears below the button, and `isPending` becomes `false`. If we click the button next time,
+`previousState` will be `"Saved Alex"` (although we don’t’ use that value here).
 
 ## Handling form submission with `useActionState`
 
@@ -149,15 +150,12 @@ Initially, `state` is an empty string. Clicking “Save name” calls `dispatchA
 import { useActionState } from "react";
 
 const initialState = {
-error: "",
-success: false,
+  error: "",
+  success: false,
 };
 
 export default function NewsletterForm() {
- async function action(
- _previousState: typeof initialState,
-    formData: FormData,
-  ) {
+  async function action(_previousState: typeof initialState, formData: FormData) {
     const email = formData.get("email") as string;
 
     try {
@@ -175,15 +173,13 @@ export default function NewsletterForm() {
         success: false,
       };
     }
+  }
 
-}
+  const [state, formAction, isPending] = useActionState(action, initialState);
 
-const [state, formAction, isPending] = useActionState(action, initialState);
-
-return (
-
-<form action={formAction}>
-<input type="email" name="email" placeholder="Enter your email" required />
+  return (
+    <form action={formAction}>
+      <input type="email" name="email" placeholder="Enter your email" required />
 
       <button type="submit" disabled={isPending}>
         {isPending ? "Subscribing..." : "Subscribe"}
@@ -196,7 +192,6 @@ return (
         </>
       )}
     </form>
-
-);
+  );
 }
 ```
