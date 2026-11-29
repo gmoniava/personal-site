@@ -61,8 +61,8 @@ export default function NameForm() {
 }
 ```
 
-Initially, `state` is an empty string. Clicking “Save name” calls `dispatchAction("Alex")`, so the Action receives `""` as
-`previousState` and `"Alex"` as `payload`. While `saveName` runs, `isPending` is `true`, disabling the button and displaying “Saving...”. Once
+Initially, `state` is an empty string. Clicking "Save name" calls `dispatchAction("Alex")`, so the Action receives `""` as
+`previousState` and `"Alex"` as `payload`. While `saveName` runs, `isPending` is `true`, disabling the button and displaying "Saving...". Once
 the Action returns, `state` becomes `"Saved Alex"`, which appears below the button, and `isPending` becomes `false`. If we click the button next time,
 `previousState` will be `"Saved Alex"` (although we don’t’ use that value here).
 
