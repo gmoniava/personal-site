@@ -66,12 +66,6 @@ Initially, `state` is an empty string. Clicking “Save name” calls `dispatchA
 the Action returns, `state` becomes `"Saved Alex"`, which appears below the button, and `isPending` becomes `false`. If we click the button next time,
 `previousState` will be `"Saved Alex"` (although we don’t’ use that value here).
 
-However, there is one distinction worth making. The `state` returned by `useActionState` represents the result of `reducerAction`.
-You update it by invoking the dispatcher. The dispatcher should run within a Transition,
-either explicitly through `startTransition` or implicitly through a form’s `action` prop. This makes it unsuitable, for example, for controlling
-a text input’s value on every keystroke: controlled inputs need synchronous updates, and
-[Transition updates cannot control text inputs](https://react.dev/reference/react/useTransition#updating-an-input-in-a-transition-doesnt-work).
-
 ## Handling form submission with `action` prop
 
 Now let’s compare form submission using the `action` prop alone with using `useActionState`.
