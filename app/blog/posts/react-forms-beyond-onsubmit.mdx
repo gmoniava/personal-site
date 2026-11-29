@@ -4,9 +4,18 @@ date: "2026-11-22T16:00:00Z"
 lastUpdated: "2026-11-22T16:00:00Z"
 summary: "How onSubmit, action, and onSubmit with useTransition differ when handling React form submissions."
 tags: ["software-development", "react"]
+
+featuredIn:
+  [
+    { "title": "This Week in React #307", "url": "https://thisweekinreact.com/newsletter/307" },
+    { "title": "React Status #499", "url": "https://react.statuscode.com/issues/499" },
+  ]
 ---
 
-<Note>**Note:** Familiarity with [React Transitions](https://react.dev/reference/react/useTransition) will help you better follow this post.</Note>
+<Note>
+  **Note:** Familiarity with [React Transitions](https://react.dev/reference/react/useTransition) will help you better
+  follow this post.
+</Note>
 
 Most React applications deal with forms. Traditionally, we handle submissions with `onSubmit`.
 React 19 added support for passing functions to a form’s `action` prop.
@@ -169,7 +178,11 @@ export default function NewsletterForm() {
 
 As you may notice there are some changes between the two examples. Let's go through what changes when we use `action` instead of `onSubmit`.
 
+### No manual `preventDefault()`
+
 With `action`, we don't need `event.preventDefault()` - React handles the submission without triggering the browser's default navigation.
+
+### Receiving `FormData` directly
 
 The action receives `FormData` directly, so we don't have to access `event.currentTarget` and construct it ourselves.
 
@@ -371,8 +384,8 @@ This is something that `onSubmit` with `useTransition` cannot provide.
           reset after it completes
         </td>
         <td>
-          Automatic when the action completes without throwing. You can also
-          [preserve form values after an action](https://react.dev/reference/react-dom/components/form#preserve-form-values-after-an-action)
+          Automatic when the action completes without throwing. You can also [preserve form values after an
+          action](https://react.dev/reference/react-dom/components/form#preserve-form-values-after-an-action)
         </td>
       </tr>
       <tr>
