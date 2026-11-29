@@ -1,14 +1,14 @@
 ---
-title: "useActionState"
+title: "React Forms Beyond onSubmit: useActionState vs. action"
 date: "2026-11-28T16:00:00Z"
 lastUpdated: "2026-11-28T16:00:00Z"
-summary: ""
+summary: "Comparing useActionState with the action prop for React forms."
 tags: ["software-development", "react"]
 ---
 
 In the previous [post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit), we compared three approaches to handling form submissions: plain `onSubmit`,
 `onSubmit` with `useTransition`, and the `action` prop. In this post, we’ll explore how `useActionState` works
-with forms and compare it with using the `action` prop on forms. Although `useActionState` isn’t limited to forms,
+with forms and compare it with using the `action` prop alone on forms. Although `useActionState` isn’t limited to forms,
 we’ll focus on form submissions here.
 
 Before we discuss `useActionState` in the context of forms or compare it with the `action` prop, let’s cover what it is and how it works.
@@ -66,7 +66,7 @@ Initially, `state` is an empty string. Clicking "Save name" calls `dispatchActio
 the Action returns, `state` becomes `"Saved Alex"`, which appears below the button, and `isPending` becomes `false`. If we click the button next time,
 `previousState` will be `"Saved Alex"` (although we don’t’ use that value here).
 
-## Handling form submission with `action` prop
+## Handling form submission with `action` prop only
 
 Now let’s compare form submission using the `action` prop alone with using `useActionState`.
 We’ll build on the newsletter example from the [first post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit), making the email input controlled and adding validation while typing.
@@ -118,7 +118,7 @@ function FormMessages({ error, success }: { error: string; success: boolean }) {
 
 export default function NewsletterForm() {
   const [email, setEmail] = useState("");
-  const [emailError, setEmailError] = useState<string | null>(null);
+  const [emailFieldError, setEmailFieldError] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
 
@@ -126,11 +126,7 @@ export default function NewsletterForm() {
     const value = event.currentTarget.value;
 
     setEmail(value);
-    setEmailError(validateEmail(value));
-
-    // Clear the previous submission outcome when the user edits.
-    setError("");
-    setSuccess(false);
+    setEmailFieldError(validateEmail(value));
   }
 
   async function action(formData: FormData) {
@@ -142,7 +138,8 @@ export default function NewsletterForm() {
     const submittedEmail = typeof value === "string" ? value : "";
     const validationError = validateEmail(submittedEmail);
 
-    setEmailError(validationError);
+    // If the email is invalid, set the email field error state and return early.
+    setEmailFieldError(validationError);
     if (validationError) return;
 
     try {
@@ -175,13 +172,14 @@ export default function NewsletterForm() {
         value={email}
         onChange={handleChange}
         placeholder="Enter your email"
-        aria-invalid={Boolean(emailError)}
-        aria-describedby={emailError ? "email-error" : undefined}
+        aria-invalid={Boolean(emailFieldError)}
+        aria-describedby={emailFieldError ? "email-error" : undefined}
       />
 
-      {emailError && (
+      {/* Email field error message */}
+      {emailFieldError && (
         <p id="email-error" role="alert">
-          {emailError}
+          {emailFieldError}
         </p>
       )}
 
@@ -191,3 +189,190 @@ export default function NewsletterForm() {
   );
 }
 ```
+
+## Handling form submission using `useActionState`
+
+Here is the same example using `useActionState`:
+
+```tsx
+import { useActionState, useState, type ChangeEvent } from "react";
+
+type SubmissionResult = { success: true } | { success: false; error: string };
+
+function validateEmail(email: string): string | null {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? null : "Enter a valid email.";
+}
+
+// Mock API. Use test@example.com to simulate an already-subscribed email.
+async function subscribe(email: string) {
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+
+  if (email === "test@example.com") {
+    return {
+      success: false as const,
+      error: "This email is already subscribed.",
+    };
+  }
+
+  return { success: true as const };
+}
+
+export default function NewsletterForm() {
+  const [email, setEmail] = useState("");
+  const [emailFieldError, setEmailFieldError] = useState<string | null>(null);
+
+  const [result, formAction, isPending] = useActionState<SubmissionResult | null, FormData>(
+    async (_previousState, formData) => {
+      // Get the email from the form data and validate it.
+      const value = formData.get("email");
+      const submittedEmail = typeof value === "string" ? value : "";
+      const validationError = validateEmail(submittedEmail);
+
+      // If the email is invalid, set the email field error state and return early.
+      setEmailFieldError(validationError);
+      if (validationError) return null;
+
+      try {
+        return await subscribe(submittedEmail);
+      } catch {
+        return {
+          success: false,
+          error: "Something went wrong. Please try again.",
+        };
+      }
+    },
+    null,
+  );
+
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    const value = event.currentTarget.value;
+
+    setEmail(value);
+    setEmailFieldError(validateEmail(value));
+  }
+
+  return (
+    <form action={formAction} noValidate>
+      <label htmlFor="email">Email</label>
+      <input
+        id="email"
+        type="email"
+        name="email"
+        value={email}
+        onChange={handleChange}
+        readOnly={isPending}
+        placeholder="Enter your email"
+        aria-invalid={Boolean(emailFieldError)}
+        aria-describedby={emailFieldError ? "email-error" : undefined}
+      />
+
+      {/* Email field error message */}
+      {emailFieldError && (
+        <p id="email-error" role="alert">
+          {emailFieldError}
+        </p>
+      )}
+
+      <button type="submit" disabled={isPending}>
+        {isPending ? "Subscribing..." : "Subscribe"}
+      </button>
+
+      {!isPending && result?.success === false && <p role="alert">{result.error}</p>}
+
+      {!isPending && result?.success === true && <p role="status">Successfully subscribed!</p>}
+    </form>
+  );
+}
+```
+
+## Comparing `useActionState` with `action` prop
+
+### Accessing pending status directly
+
+With `useActionState`, we have access to `isPending` directly in `NewsletterForm`. We no longer need separate `SubmitButton` and
+`FormMessages` components just to read pending status through `useFormStatus`.
+
+### Managing the submission result
+
+The hook also stores the submission result, replacing the separate `success` and `error` state variables from the previous example.
+The `email` and `emailFieldError` state variables remain, because they manage the input and validation while typing independently of submission.
+
+### Queuing Multiple Calls to `dispatchAction`
+
+As the [React docs explain](https://react.dev/reference/react/useActionState#caveats):
+
+> React queues and executes multiple calls to `dispatchAction` sequentially. Each call to `reducerAction` receives the result of the previous call.
+
+The `action` prop alone doesn’t provide this sequential execution.
+To demonstrate this, let’s replace the newsletter form with a different example:
+
+```tsx
+import { useState, useActionState } from "react";
+import { useFormStatus } from "react-dom";
+
+const delay = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return <button type="submit">+1 {pending && "(working...)"}</button>;
+}
+
+function PlainActionCounter() {
+  const [count, setCount] = useState<number>(0);
+
+  async function incrementAction(): Promise<void> {
+    console.log("[plain] start, count =", count);
+    await delay(1000);
+    console.log("[plain] done, setting", count + 1);
+    setCount(count + 1);
+  }
+
+  return (
+    <section>
+      <h2>Action prop only</h2>
+      <p>Count: {count}</p>
+      <form action={incrementAction}>
+        <SubmitButton />
+      </form>
+    </section>
+  );
+}
+```
+
+Click the button three times quikly. All three actions start immediately and each sees `count = 0`, so about a second later
+the count ends at 1, not 3.
+
+Now the same example using `useActionState`:
+
+```tsx
+import { useState, useActionState } from "react";
+import { useFormStatus } from "react-dom";
+
+const delay = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function reducerAction(prevState: number, amount: number): Promise<number> {
+  console.log("[useActionState] start, prevState =", prevState);
+  await delay(1000);
+  console.log("[useActionState] done, returning", prevState + amount);
+  return prevState + amount;
+}
+
+function ActionStateCounter() {
+  const [count, dispatchAction] = useActionState(reducerAction, 0);
+
+  return (
+    <section>
+      <h2>useActionState</h2>
+      <p>Count: {count}</p>
+      <form action={() => dispatchAction(1)}>
+        <SubmitButton />
+      </form>
+    </section>
+  );
+}
+```
+
+Click +1 three times quickly. The actions run one after another, each building on the last result (watch the console).
+The count stays at 0 until they all finish, then jumps to 3 because React batches these ongoing Actions together.
+The React docs describe this batching behavior as a limitation that may be removed in a future release
+([source](https://react.dev/reference/react/useActionState#caveats)).
