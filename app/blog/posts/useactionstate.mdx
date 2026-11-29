@@ -8,96 +8,18 @@ tags: ["software-development", "react"]
 
 In the previous [post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit), we compared three approaches to handling form submissions: plain `onSubmit`,
 `onSubmit` with `useTransition`, and the `action` prop. In this post, we’ll explore how `useActionState` works
-with forms and compare it with using the `action` prop. Although `useActionState` isn’t limited to forms,
+with forms and compare it with using the `action` prop on forms. Although `useActionState` isn’t limited to forms,
 we’ll focus on form submissions here.
-
-Let’s take the same newsletter subscription example from the first post.
-
-## Recap: Handling form submissions with the `action` prop
-
-```tsx
-import { startTransition, useState } from "react";
-import { useFormStatus } from "react-dom";
-
-// Track submission status to disable the button and show progress.
-function SubmitButton() {
-  const { pending } = useFormStatus();
-
-  return (
-    <button type="submit" disabled={pending}>
-      {pending ? "Subscribing..." : "Subscribe"}
-    </button>
-  );
-}
-
-// Show success or error messages, hiding them while submitting.
-function FormMessages({ error, success }: { error: string; success: boolean }) {
-  const { pending } = useFormStatus();
-
-  if (pending) return null;
-
-  return (
-    <>
-      {error && <p role="alert">{error}</p>}
-      {success && <p>Successfully subscribed!</p>}
-    </>
-  );
-}
-
-export default function NewsletterForm() {
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState(false);
-
-  async function action(formData: FormData) {
-    const email = formData.get("email") as string;
-
-    setError("");
-    setSuccess(false);
-
-    try {
-      // Uses the mock subscribe() API defined above.
-      const result = await subscribe(email);
-
-      if (!result.success) {
-        startTransition(() => {
-          setError(result.error);
-        });
-        return;
-      }
-
-      startTransition(() => {
-        setSuccess(true);
-      });
-    } catch {
-      startTransition(() => {
-        setError("Something went wrong. Please try again.");
-      });
-    }
-  }
-
-  return (
-    <form action={action}>
-      <input type="email" name="email" placeholder="Enter your email" required />
-
-      <SubmitButton />
-      <FormMessages error={error} success={success} />
-    </form>
-  );
-}
-```
-
-We can notice here that to track pending state we had to reach for a separate hook (`useFormStatus`) and call in a child component of our form. Also,
-in order to store error and success messages we had to create new state variables.
-
-## Background on `useActionState`
 
 Before we discuss `useActionState` in the context of forms or compare it with the `action` prop, let’s cover what it is and how it works.
 
+## Background on `useActionState`
+
 Basically, `useActionState` saves you from managing the result and pending status of a function (called an Action) yourself.
-You provide the function that does the work, and React keeps track of whether it’s running and stores the value it returns.
+You provide the function that does the work (it can contain side effects), and React keeps track of whether it’s running and stores the value it returns.
 Your component can then use those values to show progress and display the result.
 
-Let’s look at the hook’s signature:
+Let’s look at the hook’s signature and explain some parameters:
 
 ```tsx
 const [state, dispatchAction, isPending] = useActionState(reducerAction, initialState, permalink);
@@ -144,53 +66,132 @@ Initially, `state` is an empty string. Clicking “Save name” calls `dispatchA
 the Action returns, `state` becomes `"Saved Alex"`, which appears below the button, and `isPending` becomes `false`. If we click the button next time,
 `previousState` will be `"Saved Alex"` (although we don’t’ use that value here).
 
-## Handling form submission with `useActionState`
+However, there is one distinction worth making. The `state` returned by `useActionState` represents the result of `reducerAction`.
+You update it by invoking the dispatcher. The dispatcher should run within a Transition,
+either explicitly through `startTransition` or implicitly through a form’s `action` prop. This makes it unsuitable, for example, for controlling
+a text input’s value on every keystroke: controlled inputs need synchronous updates, and
+[Transition updates cannot control text inputs](https://react.dev/reference/react/useTransition#updating-an-input-in-a-transition-doesnt-work).
+
+## Handling form submission with `action` prop
+
+Now let’s compare form submission using the `action` prop alone with using `useActionState`.
+We’ll build on the newsletter example from the [first post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit), making the email input controlled and adding validation while typing.
 
 ```tsx
-import { useActionState } from "react";
+import { startTransition, useState, type ChangeEvent } from "react";
+import { useFormStatus } from "react-dom";
 
-const initialState = {
-  error: "",
-  success: false,
-};
+function validateEmail(email: string): string | null {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? null : "Enter a valid email.";
+}
+
+// Mock API. Use test@example.com to simulate an already-subscribed email.
+async function subscribe(email: string) {
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+
+  if (email === "test@example.com") {
+    return {
+      success: false as const,
+      error: "This email is already subscribed.",
+    };
+  }
+
+  return { success: true as const };
+}
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+
+  return (
+    <button type="submit" disabled={pending}>
+      {pending ? "Subscribing..." : "Subscribe"}
+    </button>
+  );
+}
+
+function FormMessages({ error, success }: { error: string; success: boolean }) {
+  const { pending } = useFormStatus();
+
+  if (pending) return null;
+
+  return (
+    <>
+      {error && <p role="alert">{error}</p>}
+      {success && <p role="status">Successfully subscribed!</p>}
+    </>
+  );
+}
 
 export default function NewsletterForm() {
-  async function action(_previousState: typeof initialState, formData: FormData) {
-    const email = formData.get("email") as string;
+  const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    const value = event.currentTarget.value;
+
+    setEmail(value);
+    setEmailError(validateEmail(value));
+
+    // Clear the previous submission outcome when the user edits.
+    setError("");
+    setSuccess(false);
+  }
+
+  async function action(formData: FormData) {
+    setError("");
+    setSuccess(false);
+
+    const value = formData.get("email");
+    const submittedEmail = typeof value === "string" ? value : "";
+    const validationError = validateEmail(submittedEmail);
+
+    setEmailError(validationError);
+    if (validationError) return;
 
     try {
-      // Uses the mock subscribe() API defined above.
-      const result = await subscribe(email);
+      const result = await subscribe(submittedEmail);
 
       if (!result.success) {
-        return { error: result.error, success: false };
+        startTransition(() => {
+          setError(result.error);
+        });
+        return;
       }
 
-      return { error: "", success: true };
+      startTransition(() => {
+        setSuccess(true);
+      });
     } catch {
-      return {
-        error: "Something went wrong. Please try again.",
-        success: false,
-      };
+      startTransition(() => {
+        setError("Something went wrong. Please try again.");
+      });
     }
   }
 
-  const [state, formAction, isPending] = useActionState(action, initialState);
-
   return (
-    <form action={formAction}>
-      <input type="email" name="email" placeholder="Enter your email" required />
+    <form action={action} noValidate>
+      <label htmlFor="email">Email</label>
+      <input
+        id="email"
+        type="email"
+        name="email"
+        value={email}
+        onChange={handleChange}
+        placeholder="Enter your email"
+        aria-invalid={Boolean(emailError)}
+        aria-describedby={emailError ? "email-error" : undefined}
+      />
 
-      <button type="submit" disabled={isPending}>
-        {isPending ? "Subscribing..." : "Subscribe"}
-      </button>
-
-      {!isPending && (
-        <>
-          {state.error && <p role="alert">{state.error}</p>}
-          {state.success && <p>Successfully subscribed!</p>}
-        </>
+      {emailError && (
+        <p id="email-error" role="alert">
+          {emailError}
+        </p>
       )}
+
+      <SubmitButton />
+      <FormMessages error={error} success={success} />
     </form>
   );
 }
