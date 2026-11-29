@@ -1,5 +1,5 @@
 ---
-title: "React Forms Beyond onSubmit: useActionState vs. action"
+title: "React Forms Beyond onSubmit: Form Actions With and Without useActionState"
 date: "2026-11-28T16:00:00Z"
 lastUpdated: "2026-11-28T16:00:00Z"
 summary: "Comparing useActionState with the action prop for React forms."
@@ -66,20 +66,19 @@ Initially, `state` is an empty string. Clicking "Save name" calls `dispatchActio
 the Action returns, `state` becomes `"Saved Alex"`, which appears below the button, and `isPending` becomes `false`. If we click the button next time,
 `previousState` will be `"Saved Alex"` (although we don’t’ use that value here).
 
-## Handling form submission with `action` prop only
+## A Look at Both Approaches
 
-Now let’s compare form submission using the `action` prop alone with using `useActionState`.
+Now let’s compare two versions of the same form: one using the `action` prop alone and one using it with `useActionState`.
 We’ll build on the newsletter example from the [first post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit), making the email input controlled and adding validation while typing.
 
-```tsx
-import { startTransition, useState, type ChangeEvent } from "react";
-import { useFormStatus } from "react-dom";
+Both examples use the same mock API and email validation helper:
 
+```tsx
 function validateEmail(email: string): string | null {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? null : "Enter a valid email.";
 }
 
-// Mock API. Use test@example.com to simulate an already-subscribed email.
+// Use test@example.com to simulate an already-subscribed email.
 async function subscribe(email: string) {
   await new Promise((resolve) => setTimeout(resolve, 1000));
 
@@ -92,6 +91,15 @@ async function subscribe(email: string) {
 
   return { success: true as const };
 }
+```
+
+### Handling form submission with `action` prop alone
+
+First, here’s the version using the `action` prop alone:
+
+```tsx
+import { startTransition, useState, type ChangeEvent } from "react";
+import { useFormStatus } from "react-dom";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -190,7 +198,7 @@ export default function NewsletterForm() {
 }
 ```
 
-## Handling form submission using `useActionState`
+### Handling form submission using `useActionState`
 
 Here is the same example using `useActionState`:
 
@@ -198,24 +206,6 @@ Here is the same example using `useActionState`:
 import { useActionState, useState, type ChangeEvent } from "react";
 
 type SubmissionResult = { success: true } | { success: false; error: string };
-
-function validateEmail(email: string): string | null {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? null : "Enter a valid email.";
-}
-
-// Mock API. Use test@example.com to simulate an already-subscribed email.
-async function subscribe(email: string) {
-  await new Promise((resolve) => setTimeout(resolve, 1000));
-
-  if (email === "test@example.com") {
-    return {
-      success: false as const,
-      error: "This email is already subscribed.",
-    };
-  }
-
-  return { success: true as const };
-}
 
 export default function NewsletterForm() {
   const [email, setEmail] = useState("");
@@ -284,7 +274,7 @@ export default function NewsletterForm() {
 }
 ```
 
-## Comparing `useActionState` with `action` prop
+## Comparing `useActionState` with `action` prop alone
 
 ### Accessing pending status directly
 
