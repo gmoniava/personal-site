@@ -347,8 +347,7 @@ However, all three async calls would still run concurrently. Each would start wi
 Now the same example using `useActionState`:
 
 ```tsx
-import { useState, useActionState } from "react";
-import { useFormStatus } from "react-dom";
+import { useActionState } from "react";
 
 const delay = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -360,14 +359,14 @@ async function reducerAction(prevState: number, amount: number): Promise<number>
 }
 
 function ActionStateCounter() {
-  const [count, dispatchAction] = useActionState(reducerAction, 0);
+  const [count, dispatchAction, isPending] = useActionState(reducerAction, 0);
 
   return (
     <section>
       <h2>useActionState</h2>
       <p>Count: {count}</p>
       <form action={() => dispatchAction(1)}>
-        <SubmitButton />
+        <button type="submit">+1 {isPending && "(working...)"}</button>
       </form>
     </section>
   );
