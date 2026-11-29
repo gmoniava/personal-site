@@ -260,7 +260,6 @@ export default function NewsletterForm() {
         name="email"
         value={email}
         onChange={handleChange}
-        readOnly={isPending}
         placeholder="Enter your email"
         aria-invalid={Boolean(emailFieldError)}
         aria-describedby={emailFieldError ? "email-error" : undefined}
@@ -341,6 +340,9 @@ function PlainActionCounter() {
 
 Click the button three times quikly. All three actions start immediately and each sees `count = 0`, so about a second later
 the count ends at 1, not 3.
+
+A functional update, `setCount(previous => previous + 1)`, would fix the lost increments in this example.
+However, all three async calls would still run concurrently. Each would start without waiting for the previous call to finish.
 
 Now the same example using `useActionState`:
 
