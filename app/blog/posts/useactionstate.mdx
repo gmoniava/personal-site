@@ -137,6 +137,7 @@ export default function NewsletterForm() {
     setError("");
     setSuccess(false);
 
+    // Get the email from the form data and validate it.
     const value = formData.get("email");
     const submittedEmail = typeof value === "string" ? value : "";
     const validationError = validateEmail(submittedEmail);
