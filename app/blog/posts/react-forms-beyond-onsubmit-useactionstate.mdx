@@ -66,9 +66,8 @@ Initially, `state` is an empty string. Clicking "Save name" calls `dispatchActio
 the Action returns, `state` becomes `"Saved Alex"`, which appears below the button, and `isPending` becomes `false`. If we click the button next time,
 `previousState` will be `"Saved Alex"` (although we don't use that value here).
 
-When you want to use `useActionState` with forms however, you have two ways: using the `action` prop or `onSubmit`.
-If you use `onSubmit`, but you'll need to call `dispatchAction` inside `startTransition`.
-In our post, we'll focus on using useActionState with the action prop:
+When you want to use `useActionState` with forms, you can pass the `dispatchAction` function to a form's `action` prop,
+or call it yourself inside `startTransition`, for example from `onSubmit`.
 
 ## A Look at Both Approaches
 
@@ -205,6 +204,8 @@ export default function NewsletterForm() {
 
 ### Handling form submission using `useActionState` and `action` prop
 
+Below is an example of using `useActionState` with the `action` prop:
+
 ```tsx
 import { useActionState, useState, type ChangeEvent } from "react";
 
@@ -277,7 +278,7 @@ export default function NewsletterForm() {
 }
 ```
 
-## Comparing `useActionState` with `action` prop alone
+## Comparing `useActionState` and `action` with `action` prop alone
 
 ### Accessing pending status directly
 
