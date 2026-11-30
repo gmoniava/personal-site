@@ -64,7 +64,7 @@ export default function NameForm() {
 Initially, `state` is an empty string. Clicking "Save name" calls `dispatchAction("Alex")`, so the Action receives `""` as
 `previousState` and `"Alex"` as `payload`. While `saveName` runs, `isPending` is `true`, disabling the button and displaying "Saving...". Once
 the Action returns, `state` becomes `"Saved Alex"`, which appears below the button, and `isPending` becomes `false`. If we click the button next time,
-`previousState` will be `"Saved Alex"` (although we don't use that value here).
+React will pass `"Saved Alex"` as `previousState` to `reducerAction`. But in this example, we only use `payload` inside `reducerAction` to save the name and build the new message.
 
 When you want to use `useActionState` with forms, you can pass the `dispatchAction` function to a form's `action` prop,
 or call it yourself inside `startTransition`, for example from `onSubmit`.
@@ -100,6 +100,8 @@ async function subscribe(email: string) {
   return { success: true as const };
 }
 ```
+
+Both forms use `noValidate` to disable the browser's built-in submission validation so we can display our own validation messages.
 
 ### Handling form submission with `action` prop alone
 
