@@ -73,7 +73,11 @@ or call it yourself inside `startTransition`, for example from `onSubmit`.
 
 Now let's build on the newsletter example from the [first post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit)
 and use it to compare both approaches: one using the `action` prop alone and one using `useActionState` together with `action` prop.
-We will also modify the old example a bit and make the email input controlled and add validation while typing.
+
+We'll also modify this example to validate the email as the user types. As we saw earlier, `useActionState` exposes the state returned by the action (the first value destructured from the hook's return), and that state could include field validation errors too. However, those errors would only become available after submission, once the action finishes. Making users submit the form just to discover an invalid email would be a poor user experience, so let's explore how to provide validation feedback while typing too, while still using `useActionState` to handle the submission result.
+
+Also this time, we'll use a [controlled input](https://react.dev/reference/react-dom/components/input#controlling-an-input-with-a-state-variable). The main reason is to prevent it from resetting automatically after submission,
+as explained in the [first post's section on automatic form reset](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit#automatic-form-reset). We could also keep the input uncontrolled and still use React state to display validation errors while typing.
 
 Both examples use the same mock API and email validation helper:
 
@@ -287,8 +291,7 @@ With `useActionState`, we have access to `isPending` directly in `NewsletterForm
 
 ### Managing the submission result
 
-The hook also stores the submission result, replacing the separate `success` and `error` state variables from the previous example.
-The `email` and `emailFieldError` state variables remain, because they manage the input and validation while typing independently of submission.
+The hook also stores the submission result, exposed as `result` in our example, replacing the separate `success` and `error` state variables from the example using the `action` prop alone.
 
 ### Queuing Multiple Calls to `dispatchAction`
 
