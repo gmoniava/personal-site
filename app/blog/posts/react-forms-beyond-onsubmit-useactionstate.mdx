@@ -353,7 +353,7 @@ We could also add an `onSubmit` handler alongside `action={formAction}`, which w
 
 In that case, the form would still work without JavaScript, while client-side validation would add a richer experience when JavaScript is available.
 
-## Comparing both approaches
+## Comparison Table
 
 <div
   className="comparison-table"
@@ -385,7 +385,8 @@ In that case, the form would still work without JavaScript, while client-side va
           Clear the message state directly, e.g. call <Code>setError("")</Code> and <Code>setSuccess(false)</Code>
         </td>
         <td>
-          Use a separate visibility flag, as described in <a href="#managing-the-submission-result">Managing the submission result</a>
+          Use a separate visibility flag, as described in{" "}
+          <a href="#managing-the-submission-result">Managing the submission result</a>
         </td>
       </tr>
       <tr>
