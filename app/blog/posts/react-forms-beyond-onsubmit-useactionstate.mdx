@@ -304,82 +304,46 @@ The hook also stores the submission result, exposed as `result` in our example, 
 
 ### Queuing Multiple Calls to `dispatchAction`
 
-As the [React docs explain](https://react.dev/reference/react/useActionState#caveats):
+`useActionState` [queues multiple dispatches and runs them sequentially](https://react.dev/reference/react/useActionState#caveats), passing each call’s returned state to the next call. Passing a function directly to the form’s `action` prop does not provide this queue: multiple submissions can run concurrently.
 
-> React queues and executes multiple calls to `dispatchAction` sequentially. Each call to `reducerAction` receives the result of the previous call.
+For example, suppose each call does some async work before incrementing a counter. With `useActionState`, three quick dispatches starting from 0 would calculate 1, then 2, then 3. With the `action` prop alone, three submissions made before that work finishes could all read the same count of 0 and each set it to 1. In the version using the `action` prop alone, using `setCount(previous => previous + 1)` would fix the lost increments, but the async calls would still run concurrently.
 
-The `action` prop alone doesn't provide this sequential execution.
-To demonstrate this, let's replace the newsletter form with a different example:
+### Progressive Enhancement
 
-```tsx
-import { useState, useActionState } from "react";
-import { useFormStatus } from "react-dom";
+In the first [post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit#handling-form-submissions-with-onsubmit-and-usetransition), we
+mentioned that passing a React Server Function to a form’s `action` prop allows the form to be submitted before JavaScript loads or even when it is disabled.
 
-const delay = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+`useActionState` preserves this behavior and adds something more: when the dispatch function it returns is passed to
+the form’s `action` prop, the component can display the state returned by the Server Function - even before JavaScript loads or when it is disabled.
+See the React docs for an example of [displaying a form submission error without JavaScript](https://react.dev/reference/react-dom/components/form#display-a-form-submission-error-without-javascript).
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return <button type="submit">+1 {pending && "(working...)"}</button>;
-}
-
-function PlainActionCounter() {
-  const [count, setCount] = useState<number>(0);
-
-  async function incrementAction(): Promise<void> {
-    console.log("[plain] start, count =", count);
-    await delay(1000);
-    console.log("[plain] done, setting", count + 1);
-    setCount(count + 1);
-  }
-
-  return (
-    <section>
-      <h2>Action prop only</h2>
-      <p>Count: {count}</p>
-      <form action={incrementAction}>
-        <SubmitButton />
-      </form>
-    </section>
-  );
-}
-```
-
-Click the button three times quickly. All three actions start immediately and each sees `count = 0`, so about a second later
-the count ends at 1, not 3.
-
-A functional update, `setCount(previous => previous + 1)`, would fix the lost increments in this example.
-However, all three async calls would still run concurrently. Each would start without waiting for the previous call to finish.
-
-Now the same example using `useActionState`:
+Here's a minimal version of our newsletter example for a framework that supports React Server Functions.
+Assume `subscribeAction` is implemented in `server-actions.ts` as a React Server Function using `'use server'`.
+It accepts the previous state and `FormData`, runs our validation and subscription logic, and returns `{ success: true }` or `{ success: false, error }`.
 
 ```tsx
+"use client";
+
 import { useActionState } from "react";
+import { subscribeAction } from "./server-actions";
 
-const delay = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
-
-async function reducerAction(prevState: number, amount: number): Promise<number> {
-  console.log("[useActionState] start, prevState =", prevState);
-  await delay(1000);
-  console.log("[useActionState] done, returning", prevState + amount);
-  return prevState + amount;
-}
-
-function ActionStateCounter() {
-  const [count, dispatchAction, isPending] = useActionState(reducerAction, 0);
+// This form works even when JavaScript is disabled.
+export default function NewsletterForm() {
+  const [result, formAction] = useActionState(subscribeAction, null);
 
   return (
-    <section>
-      <h2>useActionState</h2>
-      <p>Count: {count}</p>
-      <form action={() => dispatchAction(1)}>
-        <button type="submit">+1 {isPending && "(working...)"}</button>
-      </form>
-    </section>
+    <form action={formAction} noValidate>
+      <label htmlFor="email">Email</label>
+      <input id="email" type="email" name="email" />
+      <button type="submit">Subscribe</button>
+
+      {result?.success === false && <p role="alert">{result.error}</p>}
+      {result?.success === true && <p role="status">Successfully subscribed!</p>}
+    </form>
   );
 }
 ```
 
-Click +1 three times quickly. The actions run one after another, each building on the last result (watch the console).
-The count stays at 0 until they all finish, then jumps to 3 because React batches these ongoing Actions together.
-The React docs describe this batching behavior as a limitation that may be removed in a future release
-([source](https://react.dev/reference/react/useActionState#caveats)).
+We could also add an `onSubmit` handler alongside `action={formAction}`, which would run once JavaScript has loaded and the form is hydrated. Inside it, we could call `event.preventDefault()` to stop the function passed to the `action` prop from running automatically, then run our own logic, such as the field validation from our earlier example, before calling the dispatch function `formAction(formData)` inside `startTransition`.
+
+This gives us the best of both worlds: a form that works without JavaScript and a richer experience with client-side validation when JavaScript is available.
