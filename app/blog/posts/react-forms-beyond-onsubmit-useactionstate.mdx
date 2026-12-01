@@ -302,6 +302,11 @@ With `useActionState`, we have access to `isPending` directly in `NewsletterForm
 
 The hook also stores the submission result, exposed as `result` in our example, replacing the separate `success` and `error` state variables from the example using the `action` prop alone.
 
+In both examples, submission messages describe the last submission and remain visible if the user types something afterwards. With the `action` prop alone, we could clear `error` and `success` in `handleChange`.
+
+With `useActionState`, we could make our Action recognize a reset payload and return an empty state. However, that empty state would become the `previousState` received by the next Action, potentially discarding data it may need.
+An alternative is to use a separate `showResult` flag: set it to `false` in `handleChange` and back to `true` in an `onSubmit` handler when the user submits again. This hides the message without changing the hook's stored result or dispatching another Action just to clear it.
+
 ### Queuing Multiple Calls to `dispatchAction`
 
 `useActionState` [queues multiple dispatches and runs them sequentially](https://react.dev/reference/react/useActionState#caveats), passing each call’s returned state to the next call. Passing a function directly to the form’s `action` prop does not provide this queue: multiple submissions can run concurrently.
@@ -346,4 +351,67 @@ export default function NewsletterForm() {
 
 We could also add an `onSubmit` handler alongside `action={formAction}`, which would run once JavaScript has loaded and the form is hydrated. Inside it, we could call `event.preventDefault()` to stop the function passed to the `action` prop from running automatically, then run our own logic, such as the field validation from our earlier example, before calling the dispatch function `formAction(formData)` inside `startTransition`.
 
-This gives us the best of both worlds: a form that works without JavaScript and a richer experience with client-side validation when JavaScript is available.
+In that case, the form would still work without JavaScript, while client-side validation would add a richer experience when JavaScript is available.
+
+## Comparing both approaches
+
+<div
+  className="comparison-table"
+  role="region"
+  aria-label="Comparison of form actions with and without useActionState"
+  tabIndex={0}
+>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Behavior</th>
+        <th scope="col">
+          <Code>action</Code> prop alone
+        </th>
+        <th scope="col">
+          <Code>useActionState</Code> with the <Code>action</Code> prop
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Store the submission result</td>
+        <td>Manage result state yourself</td>
+        <td>The hook stores the returned value as state</td>
+      </tr>
+      <tr>
+        <td>Hide submission messages when the user edits again</td>
+        <td>
+          Clear the message state directly, e.g. call <Code>setError("")</Code> and <Code>setSuccess(false)</Code>
+        </td>
+        <td>
+          Use a separate visibility flag, as described in <a href="#managing-the-submission-result">Managing the submission result</a>
+        </td>
+      </tr>
+      <tr>
+        <td>Read pending status</td>
+        <td>
+          Read <Code>useFormStatus().pending</Code> in a child component
+        </td>
+        <td>
+          Read <Code>isPending</Code> directly from the hook
+        </td>
+      </tr>
+      <tr>
+        <td>Handle multiple submissions</td>
+        <td>Calls can run concurrently</td>
+        <td>Dispatches are queued and run sequentially, each receiving the previous result</td>
+      </tr>
+      <tr>
+        <td>Submit without JavaScript using a React Server Function</td>
+        <td>Supported in a compatible framework</td>
+        <td>Supported in a compatible framework</td>
+      </tr>
+      <tr>
+        <td>Display the Server Function’s returned state without JavaScript (in a compatible framework)</td>
+        <td>Not supported</td>
+        <td>Supported</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
