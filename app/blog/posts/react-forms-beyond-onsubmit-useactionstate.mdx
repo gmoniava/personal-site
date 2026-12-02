@@ -19,17 +19,18 @@ Basically, `useActionState` saves you from managing the result and pending statu
 You provide the function that does the work (it can contain side effects), and React keeps track of whether it's running and stores the value it returns.
 Your component can then use those values to show progress and display the result.
 
-Let's look at the hook's signature and explain some parameters:
+Let's look at the hook's basic usage:
 
 ```tsx
-const [state, dispatchAction, isPending] = useActionState(reducerAction, initialState, permalink);
+const [state, dispatchAction, isPending] = useActionState(reducerAction, initialState);
 ```
 
 `reducerAction` is the function we want to run. To trigger it, we call `dispatchAction` inside `startTransition`,
 or pass `dispatchAction` to a form's `action` prop so React can call it in a Transition.
 
 When we call `dispatchAction(payload)`, React calls `reducerAction(previousState, payload)`. On the first call, `previousState` is the `initialState`
-we supplied to the hook; on subsequent calls, it's the value returned by the previous call. Whatever `reducerAction` returns becomes the hook's new state.
+we supplied to the hook; on subsequent calls, it's the value returned by the previous call. Whatever `reducerAction` returns becomes the hook's new state
+represented by the `state` variable above.
 
 Let's look at a basic example to see how it works:
 
@@ -69,10 +70,10 @@ React will pass `"Saved Alex"` as `previousState` to `reducerAction`. But in thi
 When you want to use `useActionState` with forms, you can pass the `dispatchAction` function to a form's `action` prop,
 or call it yourself inside `startTransition`, for example from `onSubmit`.
 
-## A Look at Both Approaches
+## Newsletter Form Example
 
-Now let's build on the newsletter example from the [first post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit)
-and use it to compare both approaches: one using the `action` prop alone and one using `useActionState` together with `action` prop.
+Now let's build on the newsletter example from the [previous post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit)
+and use it to compare two approaches: one using the `action` prop alone and one using `useActionState` together with `action` prop.
 
 We'll also modify this example to validate the email as the user types.
 As we saw earlier, `useActionState` exposes the state returned by the action
@@ -83,8 +84,10 @@ once the action finishes. Making users submit the form just to discover an inval
 would be a poor user experience, so let's explore how to provide validation feedback while
 typing too, while still using `useActionState` to handle the submission result.
 
-Also this time, we'll use a [controlled input](https://react.dev/reference/react-dom/components/input#controlling-an-input-with-a-state-variable). The main reason is to prevent it from resetting automatically after submission,
-as explained in the [first post's section on automatic form reset](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit#automatic-form-reset). We could also keep the input uncontrolled and still use React state to display validation errors while typing.
+Also this time, we'll use a [controlled input](https://react.dev/reference/react-dom/components/input#controlling-an-input-with-a-state-variable).
+The main reason is to prevent it from resetting automatically after submission,
+as explained in the [previous post's section on automatic form reset](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit#automatic-form-reset).
+We could also keep the input uncontrolled and still use React state to display validation errors while typing.
 
 Both examples use the same mock API and email validation helper:
 
@@ -110,7 +113,7 @@ async function subscribe(email: string) {
 
 Both forms use `noValidate` to disable the browser's built-in submission validation so we can display our own validation messages.
 
-### Handling form submission with `action` prop alone
+### Handling Form Submission with `action` Prop Alone
 
 First, here's the version using the `action` prop alone:
 
@@ -215,7 +218,7 @@ export default function NewsletterForm() {
 }
 ```
 
-### Handling form submission using `useActionState` and `action` prop
+### Handling Form Submission Using `useActionState` and `action` Prop
 
 Below is an example of using `useActionState` with the `action` prop:
 
@@ -291,35 +294,52 @@ export default function NewsletterForm() {
 }
 ```
 
-## Comparing `useActionState` and `action` with `action` prop alone
+## Comparing `useActionState` and `action` with `action` prop Alone
 
-### Accessing pending status directly
+### Accessing Pending Status Directly
 
 With `useActionState`, we have access to `isPending` directly in `NewsletterForm`. We no longer need separate `SubmitButton` and
 `FormMessages` components just to read pending status through `useFormStatus`.
 
-### Managing the submission result
+### Managing the Submission Result
 
 The hook also stores the submission result, exposed as `result` in our example, replacing the separate `success` and `error` state variables from the example using the `action` prop alone.
 
-In both examples, submission messages describe the last submission and remain visible if the user types something afterwards. With the `action` prop alone, we could clear `error` and `success` in `handleChange`.
+In both examples, submission messages describe the last submission and remain visible if the user types something afterwards.
 
-With `useActionState`, we could make our Action recognize a reset payload and return an empty state. However, that empty state would become the `previousState` received by the next Action, potentially discarding data it may need.
-An alternative is to use a separate `showResult` flag: set it to `false` in `handleChange` and back to `true` in an `onSubmit` handler when the user submits again. This hides the message without changing the hook's stored result or dispatching another Action just to clear it.
+With the `action` prop alone, we can simply clear the `success` and `error` state when we want to dismiss the previous submission messages.
+
+With `useActionState`, we could make our Action recognize a reset payload and return a new state with the result messages cleared. However, we
+should keep in mind that this returned state becomes the `previousState` received by the next Action invocation. Therefore, if we want to preserve
+other information stored in the state, we should clear only the result messages rather than reset the entire state.
+
+There is also the question of when to dispatch this reset Action. Dispatching it in `onChange`, for example, would trigger a new Action Transition
+as the user types, potentially making `isPending` true unnecessarily. For this reason, a separate `showResult` flag can be a simpler
+alternative: set it to `false` when the user starts editing and back to `true` when they submit again. This hides the previous message
+without modifying the hook's stored result or dispatching another Action just to clear it.
+
+### Updating State After await
+
+With the `action` prop alone, state updates after an `await` are [not Transition updates](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit#note-updates-after-an-async-request-are-not-automatically-transition-updates), so our example wraps them in an additional `startTransition`.
+With `useActionState`, we return the result from the Action instead of calling setters, so there's nothing to wrap.
+This applies only to the returned value: a setter called after an `await` inside the Action would still need `startTransition`.
 
 ### Queuing Multiple Calls to `dispatchAction`
 
-`useActionState` [queues multiple dispatches and runs them sequentially](https://react.dev/reference/react/useActionState#caveats), passing each call’s returned state to the next call. Passing a function directly to the form’s `action` prop does not provide this queue: multiple submissions can run concurrently.
+`useActionState` [queues multiple dispatches and runs them sequentially](https://react.dev/reference/react/useActionState#caveats), passing
+each call's returned state to the next call. Passing a function directly to the form's `action` prop does not provide this queue: multiple submissions can run concurrently.
 
-For example, suppose each call does some async work before incrementing a counter. With `useActionState`, three quick dispatches starting from 0 would calculate 1, then 2, then 3. With the `action` prop alone, three submissions made before that work finishes could all read the same count of 0 and each set it to 1. In the version using the `action` prop alone, using `setCount(previous => previous + 1)` would fix the lost increments, but the async calls would still run concurrently.
+For example, suppose each call does some async work before incrementing a counter. With `useActionState`, three quick dispatches starting from
+0 would calculate 1, then 2, then 3. With the `action` prop alone, three submissions made before that work finishes could all read the same count of 0 and each set it to 1.
+In the version using the `action` prop alone, using `setCount(previous => previous + 1)` would fix the lost increments, but the async calls would still run concurrently.
 
 ### Progressive Enhancement
 
 In the first [post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit#handling-form-submissions-with-onsubmit-and-usetransition), we
-mentioned that passing a React Server Function to a form’s `action` prop allows the form to be submitted before JavaScript loads or even when it is disabled.
+mentioned that passing a React Server Function to a form's `action` prop allows the form to be submitted before JavaScript loads or even when it is disabled.
 
 `useActionState` preserves this behavior and adds something more: when the dispatch function it returns is passed to
-the form’s `action` prop, the component can display the state returned by the Server Function - even before JavaScript loads or when it is disabled.
+the form's `action` prop, the component can display the state returned by the Server Function - even before JavaScript loads or when it is disabled.
 See the React docs for an example of [displaying a form submission error without JavaScript](https://react.dev/reference/react-dom/components/form#display-a-form-submission-error-without-javascript).
 
 Here's a minimal version of our newsletter example for a framework that supports React Server Functions.
@@ -349,7 +369,9 @@ export default function NewsletterForm() {
 }
 ```
 
-We could also add an `onSubmit` handler alongside `action={formAction}`, which would run once JavaScript has loaded and the form is hydrated. Inside it, we could call `event.preventDefault()` to stop the function passed to the `action` prop from running automatically, then run our own logic, such as the field validation from our earlier example, before calling the dispatch function `formAction(formData)` inside `startTransition`.
+We could also add an `onSubmit` handler alongside `action={formAction}`, which would run once JavaScript has loaded and the form is hydrated.
+Inside it, we could call `event.preventDefault()` to stop the function passed to the `action` prop from running automatically,
+then run our own logic, such as the field validation from our earlier example, before calling the dispatch function `formAction(formData)` inside `startTransition`.
 
 In that case, the form would still work without JavaScript, while client-side validation would add a richer experience when JavaScript is available.
 
@@ -359,8 +381,8 @@ In that case, the form would still work without JavaScript, while client-side va
   className="comparison-table"
   role="region"
   aria-label="Comparison of form actions with and without useActionState"
-  tabIndex={0}
->
+  tabIndex={0}>
+
   <table>
     <thead>
       <tr>
@@ -375,6 +397,15 @@ In that case, the form would still work without JavaScript, while client-side va
     </thead>
     <tbody>
       <tr>
+        <td>Read pending status</td>
+        <td>
+          Read <Code>useFormStatus().pending</Code> in a child component
+        </td>
+        <td>
+          Read <Code>isPending</Code> directly from the hook
+        </td>
+      </tr>
+      <tr>
         <td>Store the submission result</td>
         <td>Manage result state yourself</td>
         <td>The hook stores the returned value as state</td>
@@ -385,23 +416,23 @@ In that case, the form would still work without JavaScript, while client-side va
           Clear the message state directly, e.g. call <Code>setError("")</Code> and <Code>setSuccess(false)</Code>
         </td>
         <td>
-          Use a separate visibility flag, as described in{" "}
+          Use a separate visibility flag, or dispatch a reset payload (which has trade-offs). See{" "}
           <a href="#managing-the-submission-result">Managing the submission result</a>
         </td>
       </tr>
       <tr>
-        <td>Read pending status</td>
+        <td>Update state after <Code>await</Code> inside the Action</td>
         <td>
-          Read <Code>useFormStatus().pending</Code> in a child component
+          Wrap updates in an additional <Code>startTransition</Code>
         </td>
         <td>
-          Read <Code>isPending</Code> directly from the hook
+          The new state can be returned from the Action, so no <Code>startTransition</Code> wrapper is needed
         </td>
       </tr>
       <tr>
         <td>Handle multiple submissions</td>
-        <td>Calls can run concurrently</td>
-        <td>Dispatches are queued and run sequentially, each receiving the previous result</td>
+        <td>Submissions can run concurrently</td>
+        <td>Submissions are queued and run sequentially, each receiving the previous result</td>
       </tr>
       <tr>
         <td>Submit without JavaScript using a React Server Function</td>
@@ -409,7 +440,7 @@ In that case, the form would still work without JavaScript, while client-side va
         <td>Supported in a compatible framework</td>
       </tr>
       <tr>
-        <td>Display the Server Function’s returned state without JavaScript (in a compatible framework)</td>
+        <td>Display the Server Function's returned state without JavaScript (in a compatible framework)</td>
         <td>Not supported</td>
         <td>Supported</td>
       </tr>
