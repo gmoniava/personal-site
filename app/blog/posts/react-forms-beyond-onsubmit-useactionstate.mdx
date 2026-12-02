@@ -6,7 +6,7 @@ summary: "Comparing useActionState with the action prop for React forms."
 tags: ["software-development", "react"]
 ---
 
-In the previous [post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit), we compared three approaches to handling form submissions: plain `onSubmit`,
+In the first [post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit), we compared three approaches to handling form submissions: plain `onSubmit`,
 `onSubmit` with `useTransition`, and the `action` prop. In this post, we'll explore how [`useActionState`](https://react.dev/reference/react/useActionState) works
 with forms and compare it with using the `action` prop alone on forms. Although `useActionState` isn't limited to forms,
 we'll focus on form submissions here.
@@ -15,9 +15,9 @@ Before we discuss `useActionState` in the context of forms or compare it with th
 
 ## Background on `useActionState`
 
-Basically, `useActionState` saves you from managing the result and pending status of a function (called an [Action](https://react.dev/reference/react/useTransition#functions-called-in-starttransition-are-called-actions)) yourself.
-You provide the function that does the work (it can contain side effects), and React keeps track of whether it's running and stores the value it returns.
-Your component can then use those values to show progress and display the result.
+Basically, `useActionState` manages the result and pending status of a function you want to run (called an [Action](https://react.dev/reference/react/useTransition#functions-called-in-starttransition-are-called-actions)).
+This function can contain side effects, and React stores the value it returns.
+Your component can use the pending status and returned value to show progress and display the result.
 
 Let's look at the hook's basic usage:
 
@@ -72,7 +72,7 @@ or call it yourself inside `startTransition`, for example from `onSubmit`.
 
 ## Newsletter Form Example
 
-Now let's build on the newsletter example from the [previous post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit)
+Now let's build on the newsletter example from the [first post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit)
 and use it to compare two approaches: one using the `action` prop alone and one using `useActionState` together with `action` prop.
 
 We'll also modify this example to validate the email as the user types.
@@ -86,8 +86,8 @@ typing too, while still using `useActionState` to handle the submission result.
 
 Also this time, we'll use a [controlled input](https://react.dev/reference/react-dom/components/input#controlling-an-input-with-a-state-variable).
 The main reason is to prevent it from resetting automatically after submission,
-as explained in the [previous post's section on automatic form reset](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit#automatic-form-reset).
-We could also keep the input uncontrolled and still use React state to display validation errors while typing.
+as explained in the [first post's section on automatic form reset](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit#automatic-form-reset).
+We could also keep the input uncontrolled and still display validation errors while typing by validating the value in `onChange` and storing any error in React state.
 
 Both examples use the same mock API and email validation helper:
 
@@ -294,7 +294,7 @@ export default function NewsletterForm() {
 }
 ```
 
-## Comparing `useActionState` and `action` with `action` prop Alone
+## Comparing Both Approaches
 
 ### Accessing Pending Status Directly
 
@@ -305,7 +305,7 @@ With `useActionState`, we have access to `isPending` directly in `NewsletterForm
 
 The hook also stores the submission result, exposed as `result` in our example, replacing the separate `success` and `error` state variables from the example using the `action` prop alone.
 
-In both examples, submission messages describe the last submission and remain visible if the user types something afterwards.
+In both examples, submission messages describe the last submission and remain visible if the user continues typing after the messages appear.
 
 With the `action` prop alone, we can simply clear the `success` and `error` state when we want to dismiss the previous submission messages.
 
@@ -318,11 +318,11 @@ as the user types, potentially making `isPending` true unnecessarily. For this r
 alternative: set it to `false` when the user starts editing and back to `true` when they submit again. This hides the previous message
 without modifying the hook's stored result or dispatching another Action just to clear it.
 
-### Updating State After await
+### Updating State After `await`
 
 With the `action` prop alone, state updates after an `await` are [not Transition updates](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit#note-updates-after-an-async-request-are-not-automatically-transition-updates), so our example wraps them in an additional `startTransition`.
 With `useActionState`, we return the result from the Action instead of calling setters, so there's nothing to wrap.
-This applies only to the returned value: a setter called after an `await` inside the Action would still need `startTransition`.
+But if we called a state setter after an `await` inside it, we’d still need to wrap that update in `startTransition` to make it a Transition update.
 
 ### Queuing Multiple Calls to `dispatchAction`
 
@@ -352,7 +352,7 @@ It accepts the previous state and `FormData`, runs our validation and subscripti
 import { useActionState } from "react";
 import { subscribeAction } from "./server-actions";
 
-// This form works even when JavaScript is disabled.
+// This form works even without JavaScript.
 export default function NewsletterForm() {
   const [result, formAction] = useActionState(subscribeAction, null);
 
@@ -362,6 +362,7 @@ export default function NewsletterForm() {
       <input id="email" type="email" name="email" />
       <button type="submit">Subscribe</button>
 
+      {/* These result messages appear even without JavaScript. */}{" "}
       {result?.success === false && <p role="alert">{result.error}</p>}
       {result?.success === true && <p role="status">Successfully subscribed!</p>}
     </form>
@@ -421,12 +422,12 @@ In that case, the form would still work without JavaScript, while client-side va
         </td>
       </tr>
       <tr>
-        <td>Update state after <Code>await</Code> inside the Action</td>
+        <td>Update state after <Code>await</Code> during submission</td>
         <td>
           Wrap updates in an additional <Code>startTransition</Code>
         </td>
         <td>
-          The new state can be returned from the Action, so no <Code>startTransition</Code> wrapper is needed
+          The new state can be returned from the Action, so no additional <Code>startTransition</Code> wrapper is needed
         </td>
       </tr>
       <tr>
