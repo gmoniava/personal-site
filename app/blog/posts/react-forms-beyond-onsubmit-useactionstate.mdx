@@ -39,7 +39,7 @@ import { startTransition, useActionState } from "react";
 import { saveName } from "./api";
 
 export default function NameForm() {
-  const [state, dispatchAction, isPending] = useActionState(async (previousState, payload) => {
+  const [state, dispatchAction, isPending] = useActionState<string, string>(async (previousState, payload) => {
     await saveName(payload);
     return `Saved ${payload}`;
   }, "");
@@ -166,7 +166,7 @@ export default function NewsletterForm() {
     const submittedEmail = typeof value === "string" ? value : "";
     const validationError = validateEmail(submittedEmail);
 
-    // If the email is invalid, set the email field error state and return early.
+    // Update the email field error state, then return early if the email is invalid.
     setEmailFieldError(validationError);
     if (validationError) return;
 
@@ -238,7 +238,7 @@ export default function NewsletterForm() {
       const submittedEmail = typeof value === "string" ? value : "";
       const validationError = validateEmail(submittedEmail);
 
-      // If the email is invalid, set the email field error state and return early.
+      // Update the email field error state, then return early if the email is invalid.
       setEmailFieldError(validationError);
       if (validationError) return null;
 
