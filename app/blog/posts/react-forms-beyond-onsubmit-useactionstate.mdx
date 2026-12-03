@@ -362,7 +362,7 @@ export default function NewsletterForm() {
       <input id="email" type="email" name="email" />
       <button type="submit">Subscribe</button>
 
-      {/* These result messages appear even without JavaScript. */}{" "}
+      {/* These result messages appear even without JavaScript. */}
       {result?.success === false && <p role="alert">{result.error}</p>}
       {result?.success === true && <p role="status">Successfully subscribed!</p>}
     </form>
@@ -448,3 +448,16 @@ In that case, the form would still work without JavaScript, while client-side va
     </tbody>
   </table>
 </div>
+
+## Notes
+
+### Passing Extra Data to the Function Used by the `action` Prop
+
+When using the `action` prop with a form, you may also need data that isn’t entered by the user, such as an ID from props. You can include it in a hidden input,
+bind it to the function handling submission with `bind`, or define that function inside the component so it can read props and state directly.
+
+These approaches apply both when using the `action` prop alone and when using it with `useActionState`.
+
+The third approach requires JavaScript because the function handling submission runs in the browser. To allow submission without JavaScript, the function passed to `action` must be a Server Function (or the dispatch function returned by `useActionState` with a Server Function).
+
+See the React docs on [passing extra data to an Action](https://react.dev/reference/react-dom/components/form#passing-extra-data-to-an-action) for more information.
