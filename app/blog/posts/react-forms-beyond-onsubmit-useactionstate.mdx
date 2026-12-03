@@ -6,7 +6,7 @@ summary: "Comparing useActionState with the action prop for React forms."
 tags: ["software-development", "react"]
 ---
 
-In the first [post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit), we compared three approaches to handling form submissions: plain `onSubmit`,
+In the [previous post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit), we compared three approaches to handling form submissions: plain `onSubmit`,
 `onSubmit` with `useTransition`, and the `action` prop. In this post, we'll explore how [`useActionState`](https://react.dev/reference/react/useActionState) works
 with forms and compare it with using the `action` prop alone on forms. Although `useActionState` isn't limited to forms,
 we'll focus on form submissions here.
@@ -25,8 +25,8 @@ Let's look at the hook's basic usage:
 const [state, dispatchAction, isPending] = useActionState(reducerAction, initialState);
 ```
 
-`reducerAction` is the function we want to run. To trigger it, we call `dispatchAction` inside `startTransition`,
-or pass `dispatchAction` to a form's `action` prop so React can call it in a Transition.
+`reducerAction` is the function we want to run. `dispatchAction` must be called inside a Transition. We can do this by calling it inside `startTransition`,
+or by passing it to a form’s `action` prop, which handles the Transition automatically.
 
 When we call `dispatchAction(payload)`, React calls `reducerAction(previousState, payload)`. On the first call, `previousState` is the `initialState`
 we supplied to the hook; on subsequent calls, it's the value returned by the previous call. Whatever `reducerAction` returns becomes the hook's new state
@@ -65,14 +65,14 @@ export default function NameForm() {
 Initially, `state` is an empty string. Clicking "Save name" calls `dispatchAction("Alex")`, so the Action receives `""` as
 `previousState` and `"Alex"` as `payload`. While `saveName` runs, `isPending` is `true`, disabling the button and displaying "Saving...". Once
 the Action returns, `state` becomes `"Saved Alex"`, which appears below the button, and `isPending` becomes `false`. If we click the button next time,
-React will pass `"Saved Alex"` as `previousState` to `reducerAction`. But in this example, we only use `payload` inside `reducerAction` to save the name and build the new message.
+React will pass `"Saved Alex"` as `previousState` to `reducerAction`. But in this example, we don't use `previousState` inside `reducerAction`.
 
 When you want to use `useActionState` with forms, you can pass the `dispatchAction` function to a form's `action` prop,
 or call it yourself inside `startTransition`, for example from `onSubmit`.
 
 ## Newsletter Form Example
 
-Now let's build on the newsletter example from the [first post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit)
+Now let's build on the newsletter example from the [previous post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit)
 and use it to compare two approaches: one using the `action` prop alone and one using `useActionState` together with `action` prop.
 
 We'll also modify this example to validate the email as the user types.
@@ -86,7 +86,7 @@ typing too, while still using `useActionState` to handle the submission result.
 
 Also this time, we'll use a [controlled input](https://react.dev/reference/react-dom/components/input#controlling-an-input-with-a-state-variable).
 The main reason is to prevent it from resetting automatically after submission,
-as explained in the [first post's section on automatic form reset](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit#automatic-form-reset).
+as explained in the [previous post's section on automatic form reset](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit#automatic-form-reset).
 We could also keep the input uncontrolled and still display validation errors while typing by validating the value in `onChange` and storing any error in React state.
 
 Both examples use the same mock API and email validation helper:
@@ -335,7 +335,7 @@ In the version using the `action` prop alone, using `setCount(previous => previo
 
 ### Progressive Enhancement
 
-In the first [post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit#handling-form-submissions-with-onsubmit-and-usetransition), we
+In the [previous post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit#handling-form-submissions-with-onsubmit-and-usetransition), we
 mentioned that passing a React Server Function to a form's `action` prop allows the form to be submitted before JavaScript loads or even when it is disabled.
 
 `useActionState` preserves this behavior and adds something more: when the dispatch function it returns is passed to
