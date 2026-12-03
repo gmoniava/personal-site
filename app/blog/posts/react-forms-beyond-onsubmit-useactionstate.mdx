@@ -303,7 +303,7 @@ With `useActionState`, we have access to `isPending` directly in `NewsletterForm
 
 ### Managing the Submission Result
 
-The hook also stores the submission result, exposed as `result` in our example, replacing the separate `success` and `error` state variables from the example using the `action` prop alone.
+The `useActionState` hook also stores the submission result, exposed as `result` in our example, replacing the separate `success` and `error` state variables from the example using the `action` prop alone.
 
 In both examples, submission messages describe the last submission and remain visible if the user continues typing after the messages appear.
 
@@ -315,7 +315,7 @@ other information stored in the state, we should clear only the result messages 
 
 There is also the question of when to dispatch this reset Action. Dispatching it in `onChange`, for example, would trigger a new Action Transition
 as the user types, potentially making `isPending` true unnecessarily. For this reason, a separate `showResult` flag can be a simpler
-alternative: set it to `false` when the user starts editing and back to `true` when they submit again. This hides the previous message
+alternative. Set it to `false` when the user starts editing and back to `true` when they submit again. This hides the previous message
 without modifying the hook's stored result or dispatching another Action just to clear it.
 
 ### Updating State After `await`
@@ -327,7 +327,7 @@ But if we called a state setter after an `await` inside it, we’d still need to
 ### Queuing Multiple Calls to `dispatchAction`
 
 `useActionState` [queues multiple dispatches and runs them sequentially](https://react.dev/reference/react/useActionState#caveats), passing
-each call's returned state to the next call. Passing a function directly to the form's `action` prop does not provide this queue: multiple submissions can run concurrently.
+each call's returned state to the next call. Passing a function directly to the form's `action` prop does not provide this queue. Multiple submissions can run concurrently.
 
 For example, suppose each call does some async work before incrementing a counter. With `useActionState`, three quick dispatches starting from
 0 would calculate 1, then 2, then 3. With the `action` prop alone, three submissions made before that work finishes could all read the same count of 0 and each set it to 1.
@@ -338,8 +338,8 @@ In the version using the `action` prop alone, using `setCount(previous => previo
 In the [previous post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit#handling-form-submissions-with-onsubmit-and-usetransition), we
 mentioned that passing a React Server Function to a form's `action` prop allows the form to be submitted before JavaScript loads or even when it is disabled.
 
-`useActionState` preserves this behavior and adds something more: when the dispatch function it returns is passed to
-the form's `action` prop, the component can display the state returned by the Server Function - even before JavaScript loads or when it is disabled.
+When we pass a Server Function to `useActionState` and use the returned dispatch function as the form's `action` prop, the form can still submit without JavaScript.
+Unlike using the `action` prop alone, `useActionState` also lets the component display the state returned by the Server Function, even before JavaScript loads or when it is disabled.
 See the React docs for an example of [displaying a form submission error without JavaScript](https://react.dev/reference/react-dom/components/form#display-a-form-submission-error-without-javascript).
 
 Here's a minimal version of our newsletter example for a framework that supports React Server Functions.
