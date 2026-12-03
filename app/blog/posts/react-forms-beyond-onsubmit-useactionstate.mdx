@@ -8,7 +8,7 @@ tags: ["software-development", "react"]
 
 In the [previous post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit), we compared three approaches to handling form submissions: plain `onSubmit`,
 `onSubmit` with `useTransition`, and the `action` prop. In this post, we'll explore how [`useActionState`](https://react.dev/reference/react/useActionState) works
-with forms and compare it with using the `action` prop alone on forms. Although `useActionState` isn't limited to forms,
+with forms and compare it with using the `action` prop alone. Although `useActionState` isn't limited to forms,
 we'll focus on form submissions here.
 
 Before we discuss `useActionState` in the context of forms or compare it with the `action` prop, let's cover what it is and how it works.
@@ -64,7 +64,7 @@ export default function NameForm() {
 
 Initially, `state` is an empty string. Clicking "Save name" calls `dispatchAction("Alex")`, so the Action receives `""` as
 `previousState` and `"Alex"` as `payload`. While `saveName` runs, `isPending` is `true`, disabling the button and displaying "Saving...". Once
-the Action returns, `state` becomes `"Saved Alex"`, which appears below the button, and `isPending` becomes `false`. If we click the button next time,
+the Action returns, `state` becomes `"Saved Alex"`, which appears below the button, and `isPending` becomes `false`. If we click the button again,
 React will pass `"Saved Alex"` as `previousState` to `reducerAction`. But in this example, we don't use `previousState` inside `reducerAction`.
 
 When you want to use `useActionState` with forms, you can pass the `dispatchAction` function to a form's `action` prop,
