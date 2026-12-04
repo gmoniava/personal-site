@@ -1,5 +1,5 @@
 ---
-title: "React Forms Beyond onSubmit: Form Actions With and Without useActionState"
+title: "React Forms Beyond onSubmit: The action Prop With and Without useActionState"
 date: "2026-11-28T16:00:00Z"
 lastUpdated: "2026-11-28T16:00:00Z"
 summary: "Comparing useActionState with the action prop for React forms."
@@ -15,7 +15,7 @@ Before we discuss `useActionState` in the context of forms or compare it with th
 
 ## Background on `useActionState`
 
-Basically, `useActionState` manages the result and pending status of a function you want to run (called an [Action](https://react.dev/reference/react/useTransition#functions-called-in-starttransition-are-called-actions)).
+Basically, `useActionState` manages the result and pending status of a function you want to run.
 This function can contain side effects, and React stores the value it returns.
 Your component can use the pending status and returned value to show progress and display the result.
 
@@ -25,8 +25,8 @@ Let's look at the hook's basic usage:
 const [state, dispatchAction, isPending] = useActionState(reducerAction, initialState);
 ```
 
-`reducerAction` is the function we want to run. `dispatchAction` must be called inside a Transition. We can do this by calling it inside `startTransition`,
-or by passing it to a form’s `action` prop, which handles the Transition automatically.
+`reducerAction` is the function we want to run. To run it, we call `dispatchAction`, which must be called inside a Transition. We can do this by calling it inside `startTransition`,
+or by passing it to a form’s `action` prop, which starts the Transition automatically.
 
 When we call `dispatchAction(payload)`, React calls `reducerAction(previousState, payload)`. On the first call, `previousState` is the `initialState`
 we supplied to the hook; on subsequent calls, it's the value returned by the previous call. Whatever `reducerAction` returns becomes the hook's new state
@@ -62,9 +62,9 @@ export default function NameForm() {
 }
 ```
 
-Initially, `state` is an empty string. Clicking "Save name" calls `dispatchAction("Alex")`, so the Action receives `""` as
+Initially, `state` is an empty string. Clicking "Save name" calls `dispatchAction("Alex")`, so the function passed to the hook receives `""` as
 `previousState` and `"Alex"` as `payload`. While `saveName` runs, `isPending` is `true`, disabling the button and displaying "Saving...". Once
-the Action returns, `state` becomes `"Saved Alex"`, which appears below the button, and `isPending` becomes `false`. If we click the button again,
+the function (`reducerAction`) returns, `state` becomes `"Saved Alex"`, which appears below the button, and `isPending` becomes `false`. If we click the button again,
 React will pass `"Saved Alex"` as `previousState` to `reducerAction`. But in this example, we don't use `previousState` inside `reducerAction`.
 
 When you want to use `useActionState` with forms, you can pass the `dispatchAction` function to a form's `action` prop,
@@ -76,11 +76,11 @@ Now let's build on the newsletter example from the [previous post](https://www.g
 and use it to compare two approaches: one using the `action` prop alone and one using `useActionState` together with `action` prop.
 
 We'll also modify this example to validate the email as the user types.
-As we saw earlier, `useActionState` exposes the state returned by the action
+As we saw earlier, `useActionState` exposes the state returned by the function passed to the hook
 (the first value destructured from the hook's return),
 and that state could include field validation errors too.
 However, those errors would only become available after submission,
-once the action finishes. Making users submit the form just to discover an invalid email
+once that function finishes. Making users submit the form just to discover an invalid email
 would be a poor user experience, so let's explore how to provide validation feedback while
 typing too, while still using `useActionState` to handle the submission result.
 
@@ -309,19 +309,17 @@ In both examples, submission messages describe the last submission and remain vi
 
 With the `action` prop alone, we can simply clear the `success` and `error` state when we want to dismiss the previous submission messages.
 
-With `useActionState`, we could make our Action recognize a reset payload and return a new state with the result messages cleared. However, we
-should keep in mind that this returned state becomes the `previousState` received by the next Action invocation. Therefore, if we want to preserve
+With `useActionState`, we could make the function passed to the hook recognize a reset payload and return a new state with the result messages cleared. However, we
+should keep in mind that this returned state becomes the `previousState` received by the next call to that function. Therefore, if we want to preserve
 other information stored in the state, we should clear only the result messages rather than reset the entire state.
 
-There is also the question of when to dispatch this reset Action. Dispatching it in `onChange`, for example, would trigger a new Action Transition
-as the user types, potentially making `isPending` true unnecessarily. For this reason, a separate `showResult` flag can be a simpler
-alternative. Set it to `false` when the user starts editing and back to `true` when they submit again. This hides the previous message
-without modifying the hook's stored result or dispatching another Action just to clear it.
+Another option with `useActionState` is a separate `showResult` flag. Set it to `false` to hide the previous message and back to `true` to show the result of a new submission. This hides the previous message
+without modifying the hook's stored result or calling the function again just to clear it.
 
 ### Updating State After `await`
 
 With the `action` prop alone, state updates after an `await` are [not Transition updates](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit#note-updates-after-an-async-request-are-not-automatically-transition-updates), so our example wraps them in an additional `startTransition`.
-With `useActionState`, we return the result from the Action instead of calling setters, so there's nothing to wrap.
+With `useActionState`, we return the result from the function passed to the hook instead of calling setters, so there's nothing to wrap.
 But if we called a state setter after an `await` inside it, we’d still need to wrap that update in `startTransition` to make it a Transition update.
 
 ### Queuing Multiple Calls to `dispatchAction`
@@ -381,7 +379,7 @@ In that case, the form would still work without JavaScript, while client-side va
 <div
   className="comparison-table"
   role="region"
-  aria-label="Comparison of form actions with and without useActionState"
+  aria-label="Comparison of form submissions with and without useActionState"
   tabIndex={0}>
 
   <table>
@@ -427,7 +425,7 @@ In that case, the form would still work without JavaScript, while client-side va
           Wrap updates in an additional <Code>startTransition</Code>
         </td>
         <td>
-          The new state can be returned from the Action, so no additional <Code>startTransition</Code> wrapper is needed
+          The new state can be returned from the function passed to the hook, so no additional <Code>startTransition</Code> wrapper is needed
         </td>
       </tr>
       <tr>
@@ -460,4 +458,4 @@ These approaches apply both when using the `action` prop alone and when using it
 
 The third approach requires JavaScript because the function handling submission runs in the browser. To allow submission without JavaScript, the function passed to `action` must be a Server Function (or the dispatch function returned by `useActionState` with a Server Function).
 
-See the React docs on [passing extra data to an Action](https://react.dev/reference/react-dom/components/form#passing-extra-data-to-an-action) for more information.
+See the React docs on [passing extra data to a submission function](https://react.dev/reference/react-dom/components/form#passing-extra-data-to-an-action) for more information.
