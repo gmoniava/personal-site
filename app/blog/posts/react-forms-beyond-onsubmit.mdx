@@ -184,16 +184,16 @@ With `action`, we don't need `event.preventDefault()` - React handles the submis
 
 ### Receiving `FormData` directly
 
-The action receives `FormData` directly, so we don't have to access `event.currentTarget` and construct it ourselves.
+The function passed to `action` receives `FormData` directly, so we don't have to access `event.currentTarget` and construct it ourselves.
 
 ### Automatic form reset
 
-React resets uncontrolled fields when the action completes without throwing, eliminating the manual `form.reset()` call.
+React resets uncontrolled fields when the function passed to `action` completes without throwing, eliminating the manual `form.reset()` call.
 In our `action` example, since we handle the error without throwing, React clears the email field even when
 the subscription fails. In the `onSubmit` example, we call `form.reset()` only after a successful subscription, so the email stays in the field when something goes wrong.
 
-It is possible to preserve form values after action as explained [here](https://react.dev/reference/react-dom/components/form#preserve-form-values-after-an-action).
-The gist is that we have to save the value in state and pass it as field's `defaultValue` and update the state when the action finishes.
+It is possible to preserve form values after the function passed to `action` completes, as explained [here](https://react.dev/reference/react-dom/components/form#preserve-form-values-after-an-action).
+The gist is that we have to save the value in state and pass it as field's `defaultValue` and update the state when the function passed to `action` finishes.
 
 For more options, see React’s documentation on [other ways to control form resets](https://react.dev/reference/react-dom/components/form#other-ways-to-control-form-resets).
 
@@ -384,8 +384,9 @@ This is something that `onSubmit` with `useTransition` cannot provide.
           reset after it completes
         </td>
         <td>
-          Automatic when the action completes without throwing. You can also [preserve form values after an
-          action](https://react.dev/reference/react-dom/components/form#preserve-form-values-after-an-action)
+          Automatic when the function passed to <Code>action</Code> completes without throwing. You can also [preserve
+          form values](https://react.dev/reference/react-dom/components/form#preserve-form-values-after-an-action) after
+          that function completes.
         </td>
       </tr>
       <tr>
@@ -394,13 +395,17 @@ This is something that `onSubmit` with `useTransition` cannot provide.
         </td>
         <td>Requires a Transition</td>
         <td>Supported inside the Transition</td>
-        <td>Supported inside the action</td>
+        <td>
+          Supported inside the function passed to <Code>action</Code>
+        </td>
       </tr>
       <tr>
         <td>Uncaught async errors reach an Error Boundary</td>
         <td>Requires a Transition</td>
         <td>Yes, from the Transition</td>
-        <td>Yes, from the action</td>
+        <td>
+          Yes, from the function passed to <Code>action</Code>
+        </td>
       </tr>
       <tr>
         <td>Progressive enhancement with a Server Function</td>
@@ -415,7 +420,7 @@ This is something that `onSubmit` with `useTransition` cannot provide.
 ## Next: `useActionState`
 
 There is also another option of working with the forms which works with the `action` prop: [`useActionState`](https://react.dev/reference/react/useActionState).
-It returns the action's result as state and exposes an `isPending` flag, so we don't need separate `useState`
+We pass the function we want to run to `useActionState`, which stores its result as state and exposes an `isPending` flag, so we don't need separate `useState`
 calls or a child component that calls `useFormStatus` just to read the pending state. This is a topic maybe for another post.
 
 ## Notes

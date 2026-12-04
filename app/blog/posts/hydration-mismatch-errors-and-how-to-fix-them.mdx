@@ -157,7 +157,6 @@ without waiting for React to hydrate. The idea is to apply it early enough that 
 briefly appear open when the user left it closed, or vice versa. React then uses the same saved sidebar state
 for its initial client render (so it matches the updated HTML and avoids a hydration mismatch).
 This approach is based on this [post](https://ethanniser.dev/blog/a-clock-that-doesnt-snap).
-Here are the main parts of the solution.
 
 ### Apply the Saved State Before Hydration
 
