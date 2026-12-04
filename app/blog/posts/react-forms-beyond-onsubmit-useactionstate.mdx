@@ -32,7 +32,7 @@ When we call `dispatchAction(payload)`, React calls `reducerAction(previousState
 we supplied to the hook; on subsequent calls, it's the value returned by the previous call. Whatever `reducerAction` returns becomes the hook's new state
 represented by the `state` variable above.
 
-Let's look at a basic example to see how it works:
+Let's look at a basic example, passing `reducerAction` as an inline function:
 
 ```tsx
 import { startTransition, useActionState } from "react";
@@ -231,7 +231,7 @@ export default function NewsletterForm() {
   const [email, setEmail] = useState("");
   const [emailFieldError, setEmailFieldError] = useState<string | null>(null);
 
-  const [result, formAction, isPending] = useActionState<SubmissionResult | null, FormData>(
+  const [result, dispatchAction, isPending] = useActionState<SubmissionResult | null, FormData>(
     async (_previousState, formData) => {
       // Get the email from the form data and validate it.
       const value = formData.get("email");
@@ -262,7 +262,7 @@ export default function NewsletterForm() {
   }
 
   return (
-    <form action={formAction} noValidate>
+    <form action={dispatchAction} noValidate>
       <label htmlFor="email">Email</label>
       <input
         id="email"
@@ -352,10 +352,10 @@ import { subscribeAction } from "./server-actions";
 
 // This form works even without JavaScript.
 export default function NewsletterForm() {
-  const [result, formAction] = useActionState(subscribeAction, null);
+  const [result, dispatchAction] = useActionState(subscribeAction, null);
 
   return (
-    <form action={formAction} noValidate>
+    <form action={dispatchAction} noValidate>
       <label htmlFor="email">Email</label>
       <input id="email" type="email" name="email" />
       <button type="submit">Subscribe</button>
@@ -368,9 +368,9 @@ export default function NewsletterForm() {
 }
 ```
 
-We could also add an `onSubmit` handler alongside `action={formAction}`, which would run once JavaScript has loaded and the form is hydrated.
+We could also add an `onSubmit` handler alongside `action={dispatchAction}`, which would run once JavaScript has loaded and the form is hydrated.
 Inside it, we could call `event.preventDefault()` to stop the function passed to the `action` prop from running automatically,
-then run our own logic, such as the field validation from our earlier example, before calling the dispatch function `formAction(formData)` inside `startTransition`.
+then run our own logic, such as the field validation from our earlier example, before calling the dispatch function `dispatchAction(formData)` inside `startTransition`.
 
 In that case, the form would still work without JavaScript, while client-side validation would add a richer experience when JavaScript is available.
 
