@@ -29,7 +29,7 @@ const [state, dispatchAction, isPending] = useActionState(reducerAction, initial
 or by passing it to a form’s `action` prop, which starts the Transition automatically.
 
 When we call `dispatchAction(payload)`, React calls `reducerAction(previousState, payload)`. On the first call, `previousState` is the `initialState`
-we supplied to the hook; on subsequent calls, it's the value returned by the previous call. Whatever `reducerAction` returns becomes the hook's new state
+we supplied to the hook; on subsequent calls, it's the value returned by the previous call to `reducerAction`. Whatever `reducerAction` returns becomes the hook's new state
 represented by the `state` variable above.
 
 Let's look at a basic example, passing `reducerAction` as an inline function:
@@ -64,7 +64,7 @@ export default function NameForm() {
 
 Initially, `state` is an empty string. Clicking "Save name" calls `dispatchAction("Alex")`, so the function passed to the hook receives `""` as
 `previousState` and `"Alex"` as `payload`. While `saveName` runs, `isPending` is `true`, disabling the button and displaying "Saving...". Once
-the function (`reducerAction`) returns, `state` becomes `"Saved Alex"`, which appears below the button, and `isPending` becomes `false`. If we click the button again,
+`reducerAction` returns, `state` becomes `"Saved Alex"`, which appears below the button, and `isPending` becomes `false`. If we click the button again,
 React will pass `"Saved Alex"` as `previousState` to `reducerAction`. But in this example, we don't use `previousState` inside `reducerAction`.
 
 When you want to use `useActionState` with forms, you can pass the `dispatchAction` function to a form's `action` prop,
@@ -422,7 +422,7 @@ In that case, the form would still work without JavaScript, while client-side va
       <tr>
         <td>Update state after <Code>await</Code> during submission</td>
         <td>
-          Wrap updates in an additional <Code>startTransition</Code>
+          Wrap updates in an additional <Code>startTransition</Code> to mark them as Transition updates
         </td>
         <td>
           The new state can be returned from the function passed to the hook, so no additional <Code>startTransition</Code> wrapper is needed
@@ -451,11 +451,6 @@ In that case, the form would still work without JavaScript, while client-side va
 
 ### Passing Extra Data to the Function Used by the `action` Prop
 
-When using the `action` prop with a form, you may also need data that isn’t entered by the user, such as an ID from props. You can include it in a hidden input,
-bind it to the function handling submission with `bind`, or define that function inside the component so it can read props and state directly.
-
-These approaches apply both when using the `action` prop alone and when using it with `useActionState`.
-
-The third approach requires JavaScript because the function handling submission runs in the browser. To allow submission without JavaScript, the function passed to `action` must be a Server Function (or the dispatch function returned by `useActionState` with a Server Function).
-
+When passing a function to a form’s `action` prop, you may also need data that isn’t entered by the user, such as an ID from props. You can include it in a hidden input,
+bind it to the function with `bind`, or define that function inside the component so it can read props and state directly.
 See the React docs on [passing extra data to a submission function](https://react.dev/reference/react-dom/components/form#passing-extra-data-to-an-action) for more information.
