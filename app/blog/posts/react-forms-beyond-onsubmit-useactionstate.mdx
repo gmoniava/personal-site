@@ -77,7 +77,7 @@ and use it to compare two approaches: one using the `action` prop alone and one 
 
 We'll also modify this example to validate the email as the user types.
 As we saw earlier, `useActionState` exposes the state returned by the function passed to the hook
-(the first value destructured from the hook's return),
+(`state` in our earlier example, the first value destructured from the hook's return),
 and that state could include field validation errors too.
 However, those errors would only become available after submission,
 once that function finishes. Making users submit the form just to discover an invalid email
@@ -318,14 +318,14 @@ without modifying the hook's stored result or calling the function again just to
 
 ### Updating State After `await`
 
-With the `action` prop alone, state updates after an `await` are [not Transition updates](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit#note-updates-after-an-async-request-are-not-automatically-transition-updates), so our example wraps them in an additional `startTransition`.
+In our example using the `action` prop alone, state updates after an `await` are [not Transition updates](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit#note-updates-after-an-async-request-are-not-automatically-transition-updates), so we wrap them in an additional `startTransition`.
 With `useActionState`, we return the result from the function passed to the hook instead of calling setters, so there's nothing to wrap.
-But if we called a state setter after an `await` inside it, we’d still need to wrap that update in `startTransition` to make it a Transition update.
+But if we called a state setter after an `await` inside the function passed to `useActionState`, we’d still need to wrap that update in `startTransition` to make it a Transition update.
 
 ### Queuing Multiple Calls to `dispatchAction`
 
 `useActionState` [queues multiple dispatches and runs them sequentially](https://react.dev/reference/react/useActionState#caveats), passing
-each call's returned state to the next call. Passing a function directly to the form's `action` prop does not provide this queue. Multiple submissions can run concurrently.
+each call's returned state to the next call. Passing a function directly to the form's `action` prop without using `useActionState` does not provide this queue, so multiple submissions can run concurrently.
 
 For example, suppose each call does some async work before incrementing a counter. With `useActionState`, three quick dispatches starting from
 0 would calculate 1, then 2, then 3. With the `action` prop alone, three submissions made before that work finishes could all read the same count of 0 and each set it to 1.
@@ -453,4 +453,7 @@ In that case, the form would still work without JavaScript, while client-side va
 
 When passing a function to a form’s `action` prop, you may also need data that isn’t entered by the user, such as an ID from props. You can include it in a hidden input,
 bind it to the function with `bind`, or define that function inside the component so it can read props and state directly.
+
+The third approach requires JavaScript if the function is defined inside a Client Component, because it runs in the browser. A Server Function defined inside a Server Component can also capture props and other values from that component’s scope. See this [inline Server Function example](https://nextjs.org/docs/app/api-reference/directives/use-server#using-use-server-inline).
+
 See the React docs on [passing extra data to a submission function](https://react.dev/reference/react-dom/components/form#passing-extra-data-to-an-action) for more information.
