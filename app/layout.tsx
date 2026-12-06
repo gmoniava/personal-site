@@ -15,13 +15,13 @@ export const metadata: Metadata = {
     default: "Home",
     template: "%s",
   },
-  description: "Explore my writings on software engineering, philosophy, psychology, and more.",
+  description: "Personal website with a blog mostly about software development.",
   verification: {
     google: "pNDfTdL2dVKXA9gG2n-yto_St-_2xe8zLBG9kjbccpk",
   },
   openGraph: {
     title: "Personal Website",
-    description: "Explore my writings on software engineering, philosophy, psychology, and more.",
+    description: "Personal website with a blog mostly about software development.",
     url: baseUrl,
     siteName: "Personal Website",
     locale: "en_US",
