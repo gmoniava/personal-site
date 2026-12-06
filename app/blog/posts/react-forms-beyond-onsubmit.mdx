@@ -440,6 +440,6 @@ the pending-state and Transition behavior discussed above stays the same.
 When passing a function to a form’s `action` prop, you may also need data that isn’t entered by the user, such as an ID from props. You can include it in a hidden input,
 bind it to the function with `bind`, or define that function inside the component so it can read props and state directly.
 
-The third approach requires JavaScript if the function is defined inside a Client Component, because it runs in the browser. A Server Function defined inside a Server Component can also capture props and other values from that component’s scope. See this [inline Server Function example](https://nextjs.org/docs/app/api-reference/directives/use-server#using-use-server-inline).
+The third approach requires JavaScript if the function is defined inside a Client Component, because it runs in the browser. A Server Function defined inside a Server Component can also [capture props](https://nextjs.org/docs/app/api-reference/directives/use-server#using-use-server-inline) and other values from that component’s scope, while allowing the form to submit without JavaScript.
 
-See the React docs on [passing extra data to the function used by the `action` prop](https://react.dev/reference/react-dom/components/form#passing-extra-data-to-an-action) for more information.
+See the React docs on [passing extra data](https://react.dev/reference/react-dom/components/form#passing-extra-data-to-an-action) to the function used by the `action` prop for more information.
