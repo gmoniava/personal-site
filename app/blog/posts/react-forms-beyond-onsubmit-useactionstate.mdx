@@ -418,7 +418,7 @@ In that case, the form would still work without JavaScript, while client-side va
         </td>
       </tr>
       <tr>
-        <td>Update state after <Code>await</Code> during submission</td>
+        <td>Update state after <Code>await</Code></td>
         <td>
           Wrap updates in an additional <Code>startTransition</Code> to mark them as Transition updates
         </td>
@@ -427,9 +427,9 @@ In that case, the form would still work without JavaScript, while client-side va
         </td>
       </tr>
       <tr>
-        <td>Handle multiple submissions</td>
-        <td>Submissions can run concurrently</td>
-        <td>Submissions are queued and run sequentially, each receiving the previous result</td>
+        <td>Handle multiple calls</td>
+        <td>Calls to the function passed to <Code>action</Code> can run concurrently</td>
+        <td><Code>dispatchAction</Code> calls are queued and executed sequentially. The function passed to the hook receives the result of the previous call.</td>
       </tr>
       <tr>
         <td>Submit without JavaScript using a React Server Function</td>
