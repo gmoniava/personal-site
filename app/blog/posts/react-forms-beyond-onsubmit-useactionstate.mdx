@@ -1,7 +1,7 @@
 ---
 title: "React Forms Beyond onSubmit: action Prop With and Without useActionState"
-date: "2026-11-28T16:00:00Z"
-lastUpdated: "2026-11-28T16:00:00Z"
+date: "2026-12-06T08:09:14Z"
+lastUpdated: "2026-12-06T08:09:14Z"
 summary: "Comparing useActionState with the action prop for React forms."
 tags: ["software-development", "react"]
 ---
@@ -10,8 +10,6 @@ In the [previous post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit
 `onSubmit` with `useTransition`, and the `action` prop. In this post, we'll explore how [`useActionState`](https://react.dev/reference/react/useActionState) works
 with forms and compare it with using the `action` prop alone. Although `useActionState` isn't limited to forms,
 we'll focus on form submissions here.
-
-Before we discuss `useActionState` in the context of forms or compare it with the `action` prop, let's cover what it is and how it works.
 
 ## Background on `useActionState`
 
@@ -446,14 +444,3 @@ In that case, the form would still work without JavaScript, while client-side va
     </tbody>
   </table>
 </div>
-
-## Notes
-
-### Passing Extra Data to the Function Used by the `action` Prop
-
-When passing a function to a form’s `action` prop, you may also need data that isn’t entered by the user, such as an ID from props. You can include it in a hidden input,
-bind it to the function with `bind`, or define that function inside the component so it can read props and state directly.
-
-The third approach requires JavaScript if the function is defined inside a Client Component, because it runs in the browser. A Server Function defined inside a Server Component can also capture props and other values from that component’s scope. See this [inline Server Function example](https://nextjs.org/docs/app/api-reference/directives/use-server#using-use-server-inline).
-
-See the React docs on [passing extra data to a submission function](https://react.dev/reference/react-dom/components/form#passing-extra-data-to-an-action) for more information.
