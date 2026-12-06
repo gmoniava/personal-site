@@ -1,6 +1,6 @@
 # personal-site
 
-Personal website written using Nextjs.
+Personal website built with Next.js App Router.
 
 _Accompanying blog [post](https://www.gmoniava.com/blog/how-i-built-this-blog-using-nextjs)._
 
