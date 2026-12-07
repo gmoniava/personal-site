@@ -113,7 +113,9 @@ Both forms use `noValidate` to disable the browser's built-in submission validat
 
 ### Handling Form Submission with `action` Prop Alone
 
-First, here's the version using the `action` prop alone:
+First, let's look at the version using the `action` prop alone.
+
+If you're wondering why we're using separate `SubmitButton` and `FormMessages` components, or why some state updates are wrapped in `startTransition`, these details are explained in the previous post's section on [Comparing `action` Prop with Plain `onSubmit`](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit#comparing-action-prop-with-plain-onsubmit).
 
 ```tsx
 import { startTransition, useState, type ChangeEvent } from "react";
