@@ -44,7 +44,7 @@ export default function PostPreview({ post, onTagClick }: BlogPostPreviewProps) 
             ))}
           </div>
         )}
-        <FeaturedIn publications={post.metadata.featuredIn} />
+        <FeaturedIn publications={post.metadata.featuredIn} limit={3} />
       </div>
     </div>
   );
