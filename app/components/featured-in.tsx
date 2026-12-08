@@ -34,7 +34,7 @@ export default function FeaturedIn({ publications, limit }: FeaturedInProps) {
               href={feature.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-0.5 text-blue-600 dark:text-blue-400 underline underline-offset-2 decoration-[0.1em] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              className="inline-flex items-center gap-0.5 text-blue-600 dark:text-blue-400 underline transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
               {feature.title}
               <ExternalLinkIcon />
@@ -48,7 +48,7 @@ export default function FeaturedIn({ publications, limit }: FeaturedInProps) {
               type="button"
               aria-expanded={expanded}
               onClick={() => setExpanded((value) => !value)}
-              className="cursor-pointer underline underline-offset-2 decoration-[0.1em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              className="cursor-pointer underline underline-offset-2 decoration-[1.4px] [text-decoration-skip-ink:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
               {expanded ? "Show less" : `${hiddenCount} more`}
             </button>

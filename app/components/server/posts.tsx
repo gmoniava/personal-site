@@ -55,7 +55,7 @@ export default async function Page() {
             2. Rename app/ai-disclosure/page.tsx to page.tsx.disabled.
             3. Remove "/ai-disclosure" from the routes array in app/sitemap.ts.
         */}
-        {/* <Link href="/ai-disclosure" className="text-blue-600 dark:text-blue-400 underline underline-offset-2">
+        {/* <Link href="/ai-disclosure" className="text-blue-600 dark:text-blue-400 underline">
           How I use AI in my writing
         </Link> */}
       </p>

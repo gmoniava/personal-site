@@ -25,7 +25,7 @@ export function Navbar() {
                   href={path}
                   aria-current={isActive ? "page" : undefined}
                   className={`transition-all hover:text-neutral-800 dark:hover:text-neutral-200 relative py-1 px-2 m-1 ${
-                    isActive ? "underline underline-offset-4 font-medium" : ""
+                    isActive ? "underline font-medium" : ""
                   }`}
                 >
                   {name}

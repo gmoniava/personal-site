@@ -11,7 +11,7 @@ export default function Page() {
         software development and other topics that interest me.
       </p>
       <p className="mb-8">
-        <Link href="/blog" className="inline-flex items-center gap-0.5 text-blue-600 dark:text-blue-400 underline underline-offset-2">
+        <Link href="/blog" className="inline-flex items-center gap-0.5 text-blue-600 dark:text-blue-400 underline">
           Read my blog
           <svg
             width="12"
@@ -42,7 +42,7 @@ export default function Page() {
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-0.5 text-blue-600 dark:text-blue-400 underline underline-offset-2"
+            className="inline-flex items-center gap-0.5 text-blue-600 dark:text-blue-400 underline"
           >
             {label}
             <ExternalLinkIcon />
