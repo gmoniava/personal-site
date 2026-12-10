@@ -72,14 +72,12 @@ or call it yourself inside `startTransition`, for example from `onSubmit`.
 
 Now let's build on the newsletter example from the [previous post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit)
 and use it to compare two approaches: one using the `action` prop alone and one using `useActionState` together with `action` prop.
- 
-We'll modify this example to validate the email as the user types. As we saw earlier, `useActionState` exposes the state returned by the function you pass to it. In our earlier example, we read it as `state`, and it could include field validation errors too. However, those errors only become available after submission, once the function finishes.
-Making users submit the form just to discover an invalid email would be a poor user experience. Instead, we want to provide validation feedback as the user types, while still using `useActionState` to handle the submission result.
 
-Also this time, we'll use a [controlled input](https://react.dev/reference/react-dom/components/input#controlling-an-input-with-a-state-variable).
-The main reason is to prevent it from resetting automatically after submission,
-as explained in the [previous post's section on automatic form reset](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit#automatic-form-reset).
-We could also keep the input uncontrolled and still display validation errors while typing by validating the value in `onChange` and storing any error in React state.
+We'll modify this example to validate the email as the user types. As we saw earlier, `useActionState` exposes the state returned by the function you pass to it.
+In our earlier example, we read it as `state`, and it could include field validation errors too. However, those errors only become available after submission,
+once the function finishes. Making users submit the form just to discover an invalid email would be a poor user experience.
+Instead, we want to provide validation feedback as the user types, while still using `useActionState` to handle the submission result.
+We can do this while keeping the input uncontrolled, as in the previous post, by validating its value in `onChange` and storing only the validation error in React state.
 
 Both examples use the same mock API and email validation helper:
 
@@ -139,7 +137,6 @@ function FormMessages({ error, success }: { error: string; success: boolean }) {
 }
 
 export default function NewsletterForm() {
-  const [email, setEmail] = useState("");
   const [emailFieldError, setEmailFieldError] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
@@ -147,7 +144,6 @@ export default function NewsletterForm() {
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const value = event.currentTarget.value;
 
-    setEmail(value);
     setEmailFieldError(validateEmail(value));
   }
 
@@ -191,7 +187,6 @@ export default function NewsletterForm() {
         id="email"
         type="email"
         name="email"
-        value={email}
         onChange={handleChange}
         placeholder="Enter your email"
         aria-invalid={Boolean(emailFieldError)}
@@ -222,7 +217,6 @@ import { useActionState, useState, type ChangeEvent } from "react";
 type SubmissionResult = { success: true } | { success: false; error: string };
 
 export default function NewsletterForm() {
-  const [email, setEmail] = useState("");
   const [emailFieldError, setEmailFieldError] = useState<string | null>(null);
 
   const [result, dispatchAction, isPending] = useActionState<SubmissionResult | null, FormData>(
@@ -251,7 +245,6 @@ export default function NewsletterForm() {
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const value = event.currentTarget.value;
 
-    setEmail(value);
     setEmailFieldError(validateEmail(value));
   }
 
@@ -262,7 +255,6 @@ export default function NewsletterForm() {
         id="email"
         type="email"
         name="email"
-        value={email}
         onChange={handleChange}
         placeholder="Enter your email"
         aria-invalid={Boolean(emailFieldError)}
@@ -309,6 +301,15 @@ other information stored in the state, we should clear only the result messages 
 
 Another option with `useActionState` is a separate `showResult` flag. Set it to `false` to hide the previous message and back to `true` to show the result of a new submission. This hides the previous message
 without modifying the hook's stored result or calling the function again just to clear it.
+
+### Resetting the Form
+
+Both examples use uncontrolled inputs, so React resets them when the function passed to the `action` prop finishes without throwing, as explained in the
+[previous post's section on automatic form reset](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit#automatic-form-reset).
+
+As we also discussed there, with the `action` prop alone, we can preserve submitted values by updating state inside the function passed to `action` and using that state for the fields' `defaultValue`.
+With `useActionState`, we can instead return those values from the function passed to the hook alongside the submission result. For example, if the returned state included `email`, we could use `defaultValue={state.email}`.
+The reset still happens, but uses the updated defaults. `useActionState` makes this convenient because it already stores the value returned by the function passed to it.
 
 ### Updating State After `await`
 
@@ -412,6 +413,11 @@ In that case, the form would still work without JavaScript, while client-side va
           Use a separate visibility flag, or dispatch a reset payload (which has trade-offs). See{" "}
           <a href="#managing-the-submission-result">Managing the submission result</a>
         </td>
+      </tr>
+      <tr>
+        <td>Preserve submitted values in uncontrolled fields after reset</td>
+        <td>Store submitted values in state yourself and use them as the fields' <Code>defaultValue</Code></td>
+        <td>Return submitted values from the function passed to the hook and use its state for the fields' <Code>defaultValue</Code></td>
       </tr>
       <tr>
         <td>Update state after <Code>await</Code></td>
