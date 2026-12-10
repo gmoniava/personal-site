@@ -194,8 +194,7 @@ React resets uncontrolled fields when the function passed to `action` completes 
 In our `action` example, since we handle the error without throwing, React clears the email field even when
 the subscription fails. In the `onSubmit` example, we call `form.reset()` only after a successful subscription, so the email stays in the field when something goes wrong.
 
-It is possible to preserve form values after the function passed to `action` completes, as explained [here](https://react.dev/reference/react-dom/components/form#preserve-form-values-after-an-action).
-The gist is that we have to save the value in state and pass it as field's `defaultValue` and update the state when the function passed to `action` finishes.
+It is possible to preserve form values after the function passed to `action` completes, as explained [here](https://react.dev/reference/react-dom/components/form#preserve-form-values-after-an-action). The gist is to save the value in state, pass it as the field's `defaultValue`, and update the state when the function passed to `action` finishes. This approach allows us to preserve values while keeping the inputs uncontrolled. Alternatively, we could use [controlled inputs](https://react.dev/reference/react-dom/components/input#controlling-an-input-with-a-state-variable), which would also preserve values since they are managed through state.
 
 For more options, see React’s documentation on [other ways to control form resets](https://react.dev/reference/react-dom/components/form#other-ways-to-control-form-resets).
 
@@ -431,7 +430,7 @@ See the [follow-up post](https://www.gmoniava.com/blog/react-forms-beyond-onsubm
 
 ### Controlled and Uncontrolled Form Fields
 
-These examples use uncontrolled inputs, so their values are not stored in React state. All three approaches also work with [controlled](https://react.dev/reference/react-dom/components/input#controlling-an-input-with-a-state-variable) inputs.
+These examples use uncontrolled inputs, so their values are not stored in React state. All three approaches also work with controlled inputs.
 With controlled inputs, we would manage the email with `value` and `onChange`, could read it from state instead of `FormData`, and would clear it
 with `setEmail("")` rather than `form.reset()` or the automatic reset from `action`. Automatic resets only apply to uncontrolled fields;
 the pending-state and Transition behavior discussed above stays the same.
