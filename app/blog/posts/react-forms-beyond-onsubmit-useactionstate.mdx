@@ -77,7 +77,7 @@ We'll modify this example to validate the email as the user types. As we saw ear
 In our earlier example, we read it as `state`, and it could include field validation errors too. However, those errors only become available after submission,
 once the function finishes. Making users submit the form just to discover an invalid email would be a poor user experience.
 Instead, we want to provide validation feedback as the user types, while still using `useActionState` to handle the submission result.
-We can do this while keeping the input uncontrolled, as in the previous post, by validating its value in `onChange` and storing only the validation error in React state.
+We can do this while keeping the input uncontrolled, as in the previous post. To add validation while typing, we check its value in `onChange` and store only the validation error in React state.
 
 Both examples use the same mock API and email validation helper:
 
