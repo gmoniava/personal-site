@@ -72,15 +72,9 @@ or call it yourself inside `startTransition`, for example from `onSubmit`.
 
 Now let's build on the newsletter example from the [previous post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit)
 and use it to compare two approaches: one using the `action` prop alone and one using `useActionState` together with `action` prop.
-
-We'll also modify this example to validate the email as the user types.
-As we saw earlier, `useActionState` exposes the state returned by the function passed to the hook
-(`state` in our earlier example, the first value destructured from the hook's return),
-and that state could include field validation errors too.
-However, those errors would only become available after submission,
-once that function finishes. Making users submit the form just to discover an invalid email
-would be a poor user experience, so let's explore how to provide validation feedback while
-typing too, while still using `useActionState` to handle the submission result.
+ 
+We'll modify this example to validate the email as the user types. As we saw earlier, `useActionState` exposes the state returned by the function you pass to it. In our earlier example, we read it as `state`, and it could include field validation errors too. However, those errors only become available after submission, once the function finishes.
+Making users submit the form just to discover an invalid email would be a poor user experience. Instead, we want to provide validation feedback as the user types, while still using `useActionState` to handle the submission result.
 
 Also this time, we'll use a [controlled input](https://react.dev/reference/react-dom/components/input#controlling-an-input-with-a-state-variable).
 The main reason is to prevent it from resetting automatically after submission,
