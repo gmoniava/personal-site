@@ -306,8 +306,8 @@ Both examples use uncontrolled inputs, so React resets them when the function pa
 [previous post's section on automatic form reset](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit#automatic-form-reset).
 
 As we also discussed there, with the `action` prop alone, we can preserve submitted values by updating state inside the function passed to `action` and using that state for the fields' `defaultValue`.
-With `useActionState`, we can instead return those values from the function passed to the hook alongside the submission result. For example, if the returned state included `email`, we could use `defaultValue={state.email}`.
-The reset still happens, but uses the updated defaults. `useActionState` makes this convenient because it already stores the value returned by the function passed to it.
+With `useActionState`, we can instead return those values from the function passed to the hook alongside the submission result. For example, if the returned state included `email`, the input could use `defaultValue={state.email}`. This keeps the submitted email in the field after the form resets.
+`useActionState` makes this convenient because it already stores the value returned by the function passed to it.
 
 ### Updating State After `await`
 
