@@ -370,7 +370,7 @@ In that case, the form would still work without JavaScript, while client-side va
 [Earlier](#newsletter-form-example), we noted that the state returned by `useActionState` could include field errors too,
 but those errors would only be shown after submission, which might be a poor user experience.
 Returning those errors through `useActionState` is still useful with a Server Function, since it lets us display them even without JavaScript.
-It is still possible to add field-level validation to this example so that, once the form hydrates, it validates as the user types, as in our [earlier newsletter example](#newsletter-form-example).
+We can also add field-level validation to this example so that, once the form hydrates, it validates as the user types, as we do in our earlier examples.
 However, we would then need to coordinate two sources of field errors: those returned by the Server Function and those stored in local validation state.
 
 ## Comparison Table
