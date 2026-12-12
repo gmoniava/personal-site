@@ -86,7 +86,7 @@ export default async function Blog({ params }) {
         <p className="text-sm text-neutral-600 dark:text-neutral-400">{formatDate(post.metadata.date)}</p>
       </div>
       {/* Tags */}
-      <div className="flex flex-wrap gap-1 mt-1 mb-4">
+      <div className="flex flex-wrap gap-1.5 mt-1 mb-4">
         {post.metadata.tags.map((tag: string) => (
           <PostTag key={tag} tag={tag} />
         ))}

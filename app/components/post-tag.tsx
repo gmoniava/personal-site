@@ -28,7 +28,7 @@ export default function PostTag({ tag, onTagClick }: { tag: string; onTagClick?:
         onTagClick(tag);
       }}
       aria-label={`View posts tagged ${tag}`}
-      className="rounded bg-gray-200 px-2 py-0.5 text-sm text-gray-800 transition-colors duration-150 hover:bg-gray-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-neutral-700 dark:text-gray-300 dark:hover:bg-neutral-600 motion-reduce:transition-none"
+      className="rounded-lg bg-zinc-100 px-2.5 py-0.5 text-[13px] text-zinc-600 transition-colors duration-150 hover:bg-zinc-200 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 dark:hover:text-zinc-100 motion-reduce:transition-none"
     >
       {tag}
     </Link>
