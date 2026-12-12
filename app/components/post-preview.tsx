@@ -38,7 +38,7 @@ export default function PostPreview({ post, onTagClick }: BlogPostPreviewProps) 
         </p>
 
         {post.metadata.tags && post.metadata.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1 mt-1">
+          <div className="flex flex-wrap gap-1.5 mt-1">
             {post.metadata.tags.map((tag: string) => (
               <PostTag key={tag} tag={tag} onTagClick={onTagClick} />
             ))}
