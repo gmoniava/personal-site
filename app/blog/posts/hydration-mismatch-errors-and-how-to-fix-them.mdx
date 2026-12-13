@@ -1,7 +1,7 @@
 ---
 title: "Fixing a Hydration Mismatch Error and UI Flicker in React"
 date: "2026-10-16T10:00:00Z"
-lastUpdated: "2026-10-29T18:08:49Z"
+lastUpdated: "2026-12-13T17:19:39Z"
 summary: "Understanding hydration mismatch errors and what to do about them."
 tags: ["software-development", "react", "nextjs"]
 featuredIn: [{"title":"This Week in React #303","url":"https://thisweekinreact.com/newsletter/303"},{"title":"React Digest #581","url":"https://reactdigest.net/newsletters/2400-fixing-a-hydration-mismatch-error-and-ui-flicker"}]
@@ -41,7 +41,11 @@ is based on information that is only available on the client side (for example l
 But there can also be other reasons. During SSR such client information is not available, so
 the HTML produced on the server may differ from the in-memory render created during hydration on the client.
 
-One common solution to this problem is to render nothing on the server and on the first client render,
+## Common Solutions
+
+### Render `null` or a Skeleton Until the Component Mounts
+
+One common solution is to render nothing on the server and on the first client render,
 then show the real content after the component mounts:
 
 ```
@@ -72,6 +76,38 @@ children or content important for SEO, as we'll see below with the layout that m
 
 You can also render a skeleton instead of `null`, as long as it produces the same output on the server and during the initial client render.
 However, the SSR trade-off remains: the real content and its children are still excluded from the server-rendered HTML.
+
+### Render the Content with a Default Value
+
+You can also render the real content right away by using the same default value on the server and during
+the initial client render. For example, say you let users choose a font size for reading articles
+and save their preference in `localStorage`.
+
+```jsx
+import { useState, useEffect } from 'react'
+
+export default function Article({ children }) {
+  const [fontSize, setFontSize] = useState('1rem')
+
+  useEffect(() => {
+    const savedSize = localStorage.getItem('font-size')
+    if (savedSize) setFontSize(savedSize)
+  }, [])
+
+  return <article style={{ fontSize }}>{children}</article>
+}
+```
+
+Both the server and the client initially use `1rem`, avoiding a hydration mismatch.
+Unlike returning `null` or a skeleton, this approach
+keeps the article's text in the server-rendered HTML, so users can read it before hydration.
+
+Once the component mounts, `useEffect` reads the saved font size and applies it if the user has chosen one.
+
+This works well if it's OK for users to briefly see the default value. With a theme preference, though,
+someone who chose dark mode might see a flash of light mode before the saved theme takes effect.
+
+### Suppress an Unavoidable Hydration Warning
 
 Another option is to add `suppressHydrationWarning` to the element where you expect a hydration mismatch.
 However, this only suppresses the warning; it does not fix the underlying mismatch.
@@ -117,18 +153,12 @@ However, this approach had two issues:
   function should be a pure function and I am not sure if reading local
   storage inside it is considered pure.
 
-Also I would not be able to fix the hydration error using the fix from the
-previous section, which uses `useEffect` to render nothing until mounting,
-because it would leave the layout's real content and its children out of the server-rendered HTML,
-which is basically my whole app.
+Rendering `null` or a skeleton until `Layout` mounted would have left almost my entire app out of the
+server-rendered HTML.
 
-So I decided to use another approach: reading the sidebar state from `localStorage` inside `useEffect`
-instead of the `useState` initializer function. This follows the same principle as the previous approach:
-the initial server and client renders must produce the same output to avoid a hydration mismatch.
-
-However, instead of delaying rendering until the component mounts, this approach allows the layout and its
-children to be server-rendered normally using the initial `false` value. Once the component mounts, `useEffect`
-reads the saved sidebar state and updates it accordingly.
+So I went with the default value approach described above. I initialized `showSidebar` to `false` so the
+sidebar would start out closed on both the server and the client. Then I moved the `localStorage` read
+from the `useState` initializer into `useEffect`.
 
 ```
 export default function Layout() {
@@ -147,11 +177,8 @@ export default function Layout() {
 
 ```
 
-This approach can work when briefly showing the real content with a default value is acceptable. For a theme
-preference, for example, rendering the page in light mode before switching to the user's saved dark mode can
-make the visual change more noticeable and disruptive.
-
-Even with this approach, there was still a brief flicker as the sidebar changed from closed to open after `useEffect` ran.
+This fixed the hydration mismatch, but there was still a brief flicker if the user had previously left
+the sidebar open. The sidebar would initially appear closed and then open once `useEffect` ran.
 
 To avoid the flicker, I used an inline script to apply the saved sidebar state directly to the DOM as the page loads,
 without waiting for React to hydrate. The idea is to apply it early enough that the sidebar doesn’t
