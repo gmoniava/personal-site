@@ -80,12 +80,12 @@ and use it to compare two approaches: one using the `action` prop alone and one 
 
 Let's add email validation to this example, since validation is a common part of working with forms. The value returned by `reducerAction`,
 which the hook exposes as `state`,
-can include field errors, so we could use it for field validation too. But that would mean waiting until the user submits the
-form to show those errors, which might be a poor user experience. So let's see how we can validate _as the user types_ while still using
+can include field errors, so we could use it for field validation too. But relying solely on those errors would mean waiting until the user submits the
+form to show them, which might be a poor user experience. So let's see how we can validate _as the user types_ while still using
 `useActionState` for submission. We can do this while keeping the input uncontrolled, as in the previous post. To add validation while typing, we check the input's value in `onChange` using the `validateEmail` helper defined below and store only
 the result of `validateEmail` in a separate `useState` variable.
 
-Since client-side validation can be bypassed, the server should also validate the email format, as we do on the client with `validateEmail`. It could return a validation error either as a general submission error or as a field error, though the latter would require coordination with the local validation state mentioned above. We omit this check in our mock API below.
+Since client-side validation can be bypassed, the server should also validate the email format, as we do on the client with `validateEmail`. It could return a validation error either as a general submission error or as a field error, though the latter would require coordination with the client-side validation error stored in the `useState` variable mentioned above. We omit this check in our mock API below.
 
 Both examples use the same mock API and email validation helper:
 
@@ -373,9 +373,11 @@ We could also add an `onSubmit` handler alongside `action={dispatchAction}`, whi
 
 In that case, the form would still work without JavaScript, while the `onSubmit` handler could add richer client-side behavior once JavaScript is available.
 
-[Earlier](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit-useactionstate#newsletter-form-example), we noted that the value returned through `useActionState` could include field errors too, but those errors would only be shown after submission, which might be a poor user experience. Returning those errors through `useActionState` is still useful with a Server Function, since it lets us display them even without JavaScript.
-We can also add field-level validation to this example so that, once the form hydrates, it validates as the user types, as we do in our earlier examples.
-However, we would then need to coordinate two sources of field errors: those returned by the Server Function and those stored in local validation state.
+[Earlier](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit-useactionstate#newsletter-form-example), we noted that the value returned through `useActionState` could include field errors too, but relying solely on those errors would mean waiting until the user submits the form to display them, which might be a poor user experience.
+
+In this example, though, returning field errors through `useActionState` can be particularly useful because, as we mentioned above, we can display them even without JavaScript.
+
+We could then also add client-side validation so that, once the form hydrates, it validates as the user types, just as in our earlier examples. However, we'd still need to coordinate the field errors returned by the Server Function with those stored in local validation state, as mentioned earlier.
 
 ## Comparison Table
 
