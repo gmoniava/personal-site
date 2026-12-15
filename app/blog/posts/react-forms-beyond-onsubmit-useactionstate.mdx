@@ -369,13 +369,11 @@ export default function NewsletterForm() {
 }
 ```
 
-We could also add an `onSubmit` handler alongside `action={dispatchAction}`, which would run once JavaScript has loaded and the form is hydrated. Inside it, we could call `event.preventDefault()` to stop the function passed to the `action` prop from running automatically, then run our own logic, such as the field validation from our earlier example, before calling the dispatch function `dispatchAction(formData)` inside `startTransition`.
-
-In that case, the form would still work without JavaScript, while the `onSubmit` handler could add richer client-side behavior once JavaScript is available.
+We could also add an `onSubmit` handler alongside `action={dispatchAction}`, which would run once JavaScript has loaded and the form is hydrated. Inside it, we could call `event.preventDefault()` to stop the function passed to the `action` prop from running automatically, then run our own logic, such as the field validation from our earlier example, before calling the dispatch function `dispatchAction(formData)` inside `startTransition`. In that case, the form would still work without JavaScript, while the `onSubmit` handler could add richer client-side behavior once JavaScript is available.
 
 [Earlier](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit-useactionstate#newsletter-form-example), we noted that the value returned through `useActionState` could include field errors too, but relying solely on those errors would mean waiting until the user submits the form to display them, which might be a poor user experience.
 
-In this example, though, returning field errors through `useActionState` can be particularly useful because, as we mentioned above, we can display them even without JavaScript.
+In this example, though, returning field errors through `useActionState` can be particularly useful because we're using a Server Function, which allows us to display those errors even without JavaScript.
 
 We could then also add client-side validation so that, once the form hydrates, it validates as the user types, just as in our earlier examples. However, we'd still need to coordinate the field errors returned by the Server Function with those stored in local validation state, as mentioned earlier.
 
