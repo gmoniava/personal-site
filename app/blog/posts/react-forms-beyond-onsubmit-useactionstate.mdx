@@ -85,7 +85,7 @@ form to show them, which might be a poor user experience. So let's see how we ca
 `useActionState` for submission. We can do this while keeping the input uncontrolled, as in the previous post. To add validation while typing, we check the input's value in `onChange` using the `validateEmail` helper defined below and store only
 the result of `validateEmail` in a separate `useState` variable.
 
-Since client-side validation can be bypassed, the server should also validate the email format, as we do on the client with `validateEmail`. It could return a validation error either as a general submission error or as a field error, though the latter would require coordination with the client-side validation error stored in the `useState` variable mentioned above. We omit this check in our mock API below.
+Since client-side validation can be bypassed, the server should also validate the email format, as we do on the client with `validateEmail`. It could return a validation error either as a general submission error or as a field error, though the latter would require coordination with the client-side validation error stored in the `useState` variable mentioned above. In our mock `subscribe` API below, we omit this check and only check whether the email address is already subscribed, which the client can’t verify on its own.
 
 Both examples use the same mock API and email validation helper:
 
