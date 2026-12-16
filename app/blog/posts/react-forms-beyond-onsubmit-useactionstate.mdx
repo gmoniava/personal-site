@@ -104,7 +104,7 @@ function validateEmail(email: string): string | null {
 }
 ```
 
-We could call `validateEmail` inside `subscribe`, but if we only checked the format there, users would have to submit the form and wait for a response to find out they'd made a typo. That's a poor user experience.
+We could call `validateEmail` inside `subscribe`, but if we only checked the format there, users would have to submit the form and wait for a response to find out they'd made a typo.
 
 So we'll keep the input uncontrolled, as in the previous example, but call `validateEmail` on the input's current value in the `onChange` handler. We'll store only the validation result in a separate state variable called `emailFieldError`.
 
