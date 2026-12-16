@@ -111,9 +111,9 @@ So we'll keep the input uncontrolled, as in the previous example, but call `vali
 Since client-side validation can be bypassed, we should still call `validateEmail` on the server, for example, inside `subscribe`.
 If that format check fails, `subscribe` could return a general submission error or a field error.
 
-With the `action` prop alone, we'd use `useState` to store either type of error.
-With `useActionState`, either type of error would be available through the state returned by the hook, since the function we pass to it returns the result of calling `subscribe`.
-In either case, if the server returns a field error, we'd need to coordinate it with the client-side error we store separately in `emailFieldError`.
+With the `action` prop alone, we'd store the server's errors in `useState`.
+With `useActionState`, they'd be available through the state returned by the hook, since the function we pass to it returns the result of calling `subscribe`.
+With both approaches, we'd still need to coordinate any field error returned by the server with the client-side error we store separately in `emailFieldError`.
 
 In our example, we skip the server-side format check and only check whether the email address is already subscribed, which the client can't determine on its own.
 
