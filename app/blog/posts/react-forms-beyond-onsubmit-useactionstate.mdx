@@ -78,8 +78,7 @@ or call it yourself inside `startTransition`, for example from `onSubmit`.
 Now let's build on the newsletter example from the [previous post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit)
 and compare two approaches. In the first, we'll use the `action` prop alone. In the second, we'll use it together with `useActionState`.
 
-As a reminder, the example had just one field for the user's email address. When the user submitted the form, we called `subscribe` with that address.
-Here's the mock `subscribe` function we'll use in both examples.
+As a reminder, the example had just one field for the user's email address. When the user submitted the form, we called a mock `subscribe` function with that address. We'll use the same function in both examples, so here it is again:
 
 ```ts
 // Use test@example.com to simulate an already-subscribed email.
@@ -97,7 +96,7 @@ async function subscribe(email: string) {
 }
 ```
 
-Now we want to add email format validation using the following `validateEmail` helper.
+However, unlike in the previous post, let's also add email format validation using the following `validateEmail` helper.
 
 ```tsx
 function validateEmail(email: string): string | null {
@@ -299,7 +298,7 @@ With `useActionState`, we have access to `isPending` directly in `NewsletterForm
 
 ### Managing the Submission Result
 
-The `useActionState` hook also stores the submission result, exposed as `result` in our example, replacing the separate `success` and `error` state variables from the example using the `action` prop alone.
+As we saw earlier, `useActionState` stores the value returned by the function passed to it. In our example, that's the submission result, which we read from the `result` variable. So we don't need separate `success` and `error` state variables, as we did in the example with the `action` prop alone.
 
 In both examples, submission messages describe the last submission and remain visible if the user continues typing after the messages appear.
 
@@ -375,11 +374,11 @@ export default function NewsletterForm() {
 
 We could also add an `onSubmit` handler alongside `action={dispatchAction}`, which would run once JavaScript has loaded and the form is hydrated. Inside it, we could call `event.preventDefault()` to stop the function passed to the `action` prop from running automatically, then run our own logic, such as the field validation from our earlier example, before calling the dispatch function `dispatchAction(formData)` inside `startTransition`. In that case, the form would still work without JavaScript, while the `onSubmit` handler could add richer client-side behavior once JavaScript is available.
 
-As we noted [earlier](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit-useactionstate#newsletter-form-example), the server could also validate the form fields and return field errors. Those errors would then be available through the `result` returned by `useActionState`. But if we relied solely on server-side validation, users would have to submit the form and wait for a response to see those errors, which might be a poor user experience.
+As we noted [earlier](#newsletter-form-example), the server could also validate the form fields and return field errors. Those errors would then be available through the `result` returned by `useActionState`. But if we relied solely on server-side validation, users would have to submit the form and wait for a response to see those field errors, which might be a poor user experience.
 
 In this example, though, returning field errors through `useActionState` can be particularly useful because we're using a Server Function, which allows us to display those errors even without JavaScript.
 
-We could then also add client-side validation so that, once the form hydrates, it validates as the user types, just as in our earlier examples. That way, we'd get immediate feedback with JavaScript and still see field errors after submission without it. However, we'd still need to coordinate the field errors returned by the Server Function with those stored in local validation state.
+We could also add client-side validation so that, once the form hydrates, it validates as the user types, just as in our earlier examples. Users with JavaScript would then get immediate feedback. Users without JavaScript would still see the field errors returned by the Server Function after they submit the form. However, as mentioned earlier, we'd still need to coordinate those errors with the ones stored in local validation state.
 
 ## Comparison Table
 
