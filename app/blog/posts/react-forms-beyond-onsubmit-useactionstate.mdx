@@ -97,17 +97,15 @@ async function subscribe(email: string) {
 }
 ```
 
-Let's add one more requirement. In addition to checking whether the email address is already subscribed, we also want to check its format using the `validateEmail` helper defined below.
+Now we want to add email format validation using the `validateEmail` helper defined below.
 
-We could have `subscribe` return the error message from `validateEmail` as a field error.
-We could then access that error through the `state` returned by `useActionState` because `reducerAction` calls `subscribe` and returns its result.
-But relying solely on that error would mean waiting until the user submits the
-form to show it, which might be a poor user experience. So let's see how we can validate _as the user types_ while still using
-`useActionState` for submission. We can do this while keeping the input uncontrolled, as in the previous post. To add validation while typing, we check the input's value in `onChange` using the `validateEmail` helper defined below and store only
-the result of `validateEmail` in a separate `useState` variable.
+We could call `validateEmail` inside `subscribe`, but if we only checked the format there, users would have to submit the form and wait for a response to find out they'd made a typo. That's a poor user experience.
 
-However, client-side validation can be bypassed, so the server should still validate the email format, as we do on the client with `validateEmail`. `subscribe` could return that error either as a general submission error or as a field error.
-In the latter case, we'd need to coordinate that error with the client-side validation error stored in the `useState` variable mentioned above. In our mock `subscribe` API above, we omit this check and only check whether the email address is already subscribed, which the client can’t verify on its own.
+So we'll keep the input uncontrolled, as in the previous example, but call `validateEmail` on the input's current value in the `onChange` handler. We'll store only the validation result in a separate state variable called `emailFieldError`.
+
+Since users can bypass client-side validation, we should still call `validateEmail` on the server, for example, inside `subscribe`. If that format check fails, `subscribe` could return a general submission error or a field error. In the latter case, we'd need to coordinate the server's field error with the client-side error we store separately in `emailFieldError` using `useState`. With `useActionState`, either error would be available through the value returned by the hook, since the function we pass to it returns the result of calling `subscribe`.
+
+In our example, we skip the server-side format check and only check whether the email address is already subscribed, which the client can't determine on its own.
 
 Here's the `validateEmail` helper we'll use in both examples.
 
@@ -379,11 +377,11 @@ export default function NewsletterForm() {
 
 We could also add an `onSubmit` handler alongside `action={dispatchAction}`, which would run once JavaScript has loaded and the form is hydrated. Inside it, we could call `event.preventDefault()` to stop the function passed to the `action` prop from running automatically, then run our own logic, such as the field validation from our earlier example, before calling the dispatch function `dispatchAction(formData)` inside `startTransition`. In that case, the form would still work without JavaScript, while the `onSubmit` handler could add richer client-side behavior once JavaScript is available.
 
-[Earlier](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit-useactionstate#newsletter-form-example), we noted that the value returned through `useActionState` could include field errors too, but relying solely on those errors would mean waiting until the user submits the form to display them, which might be a poor user experience.
+As we noted [earlier](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit-useactionstate#newsletter-form-example), the server could also validate the form fields and return field errors. Those errors would then be available through the `result` returned by `useActionState`. But if we relied solely on server-side validation, users would have to submit the form and wait for a response to see those errors, which might be a poor user experience.
 
 In this example, though, returning field errors through `useActionState` can be particularly useful because we're using a Server Function, which allows us to display those errors even without JavaScript.
 
-We could then also add client-side validation so that, once the form hydrates, it validates as the user types, just as in our earlier examples. However, we'd still need to coordinate the field errors returned by the Server Function with those stored in local validation state, as mentioned earlier.
+We could then also add client-side validation so that, once the form hydrates, it validates as the user types, just as in our earlier examples. That way, we'd get immediate feedback with JavaScript and still see field errors after submission without it. However, we'd still need to coordinate the field errors returned by the Server Function with those stored in local validation state.
 
 ## Comparison Table
 
