@@ -109,7 +109,7 @@ We could call `validateEmail` inside `subscribe`, but if we only checked the for
 
 So we'll keep the input uncontrolled, as in the previous example, but call `validateEmail` on the input's current value in the `onChange` handler. We'll store only the validation result in a separate state variable called `emailFieldError`.
 
-Since users can bypass client-side validation, we should still call `validateEmail` on the server, for example, inside `subscribe`. If that format check fails, `subscribe` could return a general submission error or a field error. In the latter case, we'd need to coordinate the server's field error with the client-side error we store separately in `emailFieldError`. With `useActionState`, either error would be available through the value returned by the hook, since the function we pass to it returns the result of calling `subscribe`.
+Since client-side validation can be bypassed, we should still call `validateEmail` on the server, for example, inside `subscribe`. If that format check fails, `subscribe` could return a general submission error or a field error. In the latter case, we'd need to coordinate the server's field error with the client-side error we store separately in `emailFieldError`. With `useActionState`, either error would be available through the value returned by the hook, since the function we pass to it returns the result of calling `subscribe`.
 
 In our example, we skip the server-side format check and only check whether the email address is already subscribed, which the client can't determine on its own.
 
