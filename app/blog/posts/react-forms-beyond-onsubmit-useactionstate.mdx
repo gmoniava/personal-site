@@ -379,7 +379,7 @@ As we noted [earlier](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit-
 
 In this example, though, returning field errors through `useActionState` can be particularly useful because we're using a Server Function, which allows us to display those errors even without JavaScript.
 
-We could then also add client-side validation so that, once the form hydrates, it validates as the user types, just as in our earlier examples. That way, we'd get immediate feedback with JavaScript and still see field errors after submission without it. However, we'd still need to coordinate the field errors returned by the Server Function with those stored in local validation state.
+We could also add client-side validation so that, once the form hydrates, it validates as the user types, just as in our earlier examples. Users with JavaScript would then get immediate feedback. Users without JavaScript would still see the field errors returned by the Server Function after they submit the form. However, as mentioned earlier, we'd still need to coordinate those errors with the ones stored in local validation state.
 
 ## Comparison Table
 
