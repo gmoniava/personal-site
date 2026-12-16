@@ -372,13 +372,23 @@ export default function NewsletterForm() {
 }
 ```
 
-We could also add an `onSubmit` handler alongside `action={dispatchAction}`, which would run once JavaScript has loaded and the form is hydrated. Inside it, we could call `event.preventDefault()` to stop the function passed to the `action` prop from running automatically, then run our own logic, such as the field validation from our earlier example, before calling the dispatch function `dispatchAction(formData)` inside `startTransition`. In that case, the form would still work without JavaScript, while the `onSubmit` handler could add richer client-side behavior once JavaScript is available.
+#### Combining `action` with `onSubmit`
+
+We could also add an `onSubmit` handler alongside `action={dispatchAction}`, which would run once JavaScript has loaded and the form is hydrated.
+
+Inside it, we could call `event.preventDefault()` to stop the function passed to the `action` prop from running automatically, then run our own logic, such as the field validation from our earlier example, before calling the dispatch function `dispatchAction(formData)` inside `startTransition`.
+
+In that case, the form would still work without JavaScript, while the `onSubmit` handler could add richer client-side behavior once JavaScript is available.
+
+#### Combining Server-Side and Client-Side Validation
 
 As we noted [earlier](#newsletter-form-example), the server could also validate the form fields and return field errors. Those errors would then be available through the `result` returned by `useActionState`. But if we relied solely on server-side validation, users would have to submit the form and wait for a response to see those field errors, which might be a poor user experience.
 
 In this example, though, returning field errors through `useActionState` can be particularly useful because we're using a Server Function, which allows us to display those errors even without JavaScript.
 
-We could also add client-side validation so that, once the form hydrates, it validates as the user types, just as in our earlier examples. Users with JavaScript would then get immediate feedback. Users without JavaScript would still see the field errors returned by the Server Function after they submit the form. However, as mentioned earlier, we'd still need to coordinate those errors with the ones stored in local validation state.
+We could also add client-side validation so that, once the form hydrates, it validates as the user types, just as in our earlier examples. Users with JavaScript would then get immediate feedback. Users without JavaScript would still see the field errors returned by the Server Function after they submit the form.
+
+However, as mentioned earlier, we'd still need to coordinate those errors with the ones stored in local state.
 
 ## Comparison Table
 
