@@ -12,7 +12,7 @@ import { ThemeProvider } from "next-themes";
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl), // make sure baseUrl is set to your personal site URL
   title: {
-    default: "Home",
+    default: "Giorgi Moniava",
     template: "%s",
   },
   description: "Personal website with a blog mostly about software development.",

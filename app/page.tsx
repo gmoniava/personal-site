@@ -7,8 +7,10 @@ export default function Page() {
     <div>
       <h1 className="mb-4 font-semibold">Hi, I’m Giorgi.</h1>
       <p className="mb-4 leading-relaxed">
-        I’m a software developer based in Tbilisi, Georgia. For now, this site is mainly a blog where I write about
-        software development and other topics that interest me.
+        I’m a software developer based in Tbilisi, Georgia, with over a decade of experience in front-end development.
+      </p>
+      <p className="mb-4 leading-relaxed">
+        For now, this site is mainly a blog where I write mostly about software development.
       </p>
       <p className="mb-8">
         <Link href="/blog" className="inline-flex items-center gap-0.5 text-blue-600 dark:text-blue-400 underline">

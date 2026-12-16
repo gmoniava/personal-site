@@ -1,7 +1,7 @@
 import PostsServer from "app/components/server/posts";
 
 export const metadata = {
-  title: "Blog",
+  title: "Blog | Giorgi Moniava",
   alternates: {
     canonical: "https://www.gmoniava.com/blog",
   },
