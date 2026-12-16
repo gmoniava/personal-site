@@ -78,8 +78,8 @@ or call it yourself inside `startTransition`, for example from `onSubmit`.
 Now let's build on the newsletter example from the [previous post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit)
 and compare two approaches. In the first, we'll use the `action` prop alone. In the second, we'll use it together with `useActionState`.
 
-As a reminder, the form had just one field for the user's email address. On submission, it called `subscribe` with that address.
-We'll use the same mock `subscribe` function in both examples.
+As a reminder, the example had just one field for the user's email address. When the user submitted the form, we called `subscribe` with that address.
+Here's the mock `subscribe` function we'll use in both examples.
 
 ```ts
 // Use test@example.com to simulate an already-subscribed email.
@@ -97,23 +97,21 @@ async function subscribe(email: string) {
 }
 ```
 
-Now we want to add email format validation using the `validateEmail` helper defined below.
-
-We could call `validateEmail` inside `subscribe`, but if we only checked the format there, users would have to submit the form and wait for a response to find out they'd made a typo. That's a poor user experience.
-
-So we'll keep the input uncontrolled, as in the previous example, but call `validateEmail` on the input's current value in the `onChange` handler. We'll store only the validation result in a separate state variable called `emailFieldError`.
-
-Since users can bypass client-side validation, we should still call `validateEmail` on the server, for example, inside `subscribe`. If that format check fails, `subscribe` could return a general submission error or a field error. In the latter case, we'd need to coordinate the server's field error with the client-side error we store separately in `emailFieldError` using `useState`. With `useActionState`, either error would be available through the value returned by the hook, since the function we pass to it returns the result of calling `subscribe`.
-
-In our example, we skip the server-side format check and only check whether the email address is already subscribed, which the client can't determine on its own.
-
-Here's the `validateEmail` helper we'll use in both examples.
+Now we want to add email format validation using the following `validateEmail` helper.
 
 ```tsx
 function validateEmail(email: string): string | null {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? null : "Enter a valid email.";
 }
 ```
+
+We could call `validateEmail` inside `subscribe`, but if we only checked the format there, users would have to submit the form and wait for a response to find out they'd made a typo. That's a poor user experience.
+
+So we'll keep the input uncontrolled, as in the previous example, but call `validateEmail` on the input's current value in the `onChange` handler. We'll store only the validation result in a separate state variable called `emailFieldError`.
+
+Since users can bypass client-side validation, we should still call `validateEmail` on the server, for example, inside `subscribe`. If that format check fails, `subscribe` could return a general submission error or a field error. In the latter case, we'd need to coordinate the server's field error with the client-side error we store separately in `emailFieldError`. With `useActionState`, either error would be available through the value returned by the hook, since the function we pass to it returns the result of calling `subscribe`.
+
+In our example, we skip the server-side format check and only check whether the email address is already subscribed, which the client can't determine on its own.
 
 Both forms use `noValidate` to disable the browser's built-in submission validation so we can display our own validation messages.
 
