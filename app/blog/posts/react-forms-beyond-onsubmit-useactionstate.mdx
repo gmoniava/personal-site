@@ -78,8 +78,7 @@ or call it yourself inside `startTransition`, for example from `onSubmit`.
 Now let's build on the newsletter example from the [previous post](https://www.gmoniava.com/blog/react-forms-beyond-onsubmit)
 and compare two approaches. In the first, we'll use the `action` prop alone. In the second, we'll use it together with `useActionState`.
 
-As a reminder, the example had just one field for the user's email address. When the user submitted the form, we called `subscribe` with that address.
-Here's the mock `subscribe` function we'll use in both examples.
+As a reminder, the example had just one field for the user's email address. When the user submitted the form, we called a mock `subscribe` function with that address. We'll use the same function in both examples, so here it is again:
 
 ```ts
 // Use test@example.com to simulate an already-subscribed email.
@@ -97,7 +96,7 @@ async function subscribe(email: string) {
 }
 ```
 
-Now we want to add email format validation using the following `validateEmail` helper.
+However, unlike in the previous post, let's also add email format validation using the following `validateEmail` helper.
 
 ```tsx
 function validateEmail(email: string): string | null {
