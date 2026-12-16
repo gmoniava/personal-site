@@ -299,7 +299,7 @@ With `useActionState`, we have access to `isPending` directly in `NewsletterForm
 
 ### Managing the Submission Result
 
-The `useActionState` hook also stores the submission result, exposed as `result` in our example, replacing the separate `success` and `error` state variables from the example using the `action` prop alone.
+As we saw earlier, `useActionState` stores the value returned by the function passed to it. In our example, that's the submission result, so we don't need separate `success` and `error` state variables, as we did in the example with the `action` prop alone.
 
 In both examples, submission messages describe the last submission and remain visible if the user continues typing after the messages appear.
 
