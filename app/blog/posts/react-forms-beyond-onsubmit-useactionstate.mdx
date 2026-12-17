@@ -109,6 +109,9 @@ We could call `validateEmail` inside `subscribe`, but if we only checked the for
 
 So we'll keep the input uncontrolled, as in the previous example, but call `validateEmail` on the input's current value in the `onChange` handler. We'll store only the field’s validation error in a separate state variable called `emailFieldError`.
 
+Both forms use `noValidate` to disable the browser's built-in submission validation so we can display our own validation messages.
+
+
 ### A Note on Server-Side Validation
 
 Since client-side validation can be bypassed, we should still call `validateEmail` on the server, for example, inside `subscribe`.
@@ -120,7 +123,6 @@ With both approaches, we'd still need to coordinate any field error returned by 
 
 In our example, we skip the server-side format check and only check whether the email address is already subscribed, which the client can't determine on its own. If it is, `subscribe` returns a general submission error rather than a field error.
 
-Both forms use `noValidate` to disable the browser's built-in submission validation so we can display our own validation messages.
 
 ## Handling Form Submission with `action` Prop Alone
 
