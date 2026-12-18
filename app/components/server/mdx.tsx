@@ -1,3 +1,5 @@
+import { collectHeadings } from "app/server/headings";
+import { TableOfContents, type Section } from "app/components/client/table-of-contents";
 import Link from "next/link";
 import Image from "next/image";
 import { compileMDX } from "next-mdx-remote/rsc";
@@ -40,6 +42,8 @@ function Table({ data }) {
   );
 }
 
+// Use Next.js for pages on this site, let the browser jump to headings,
+// and open external links in a new tab.
 function CustomLink(props) {
   let href = props.href;
 
@@ -82,55 +86,25 @@ function Pre({ children, ...props }) {
   return <pre {...props} className="" dangerouslySetInnerHTML={{ __html: highlightedHTML }} />;
 }
 
-function getHeadingText(children: React.ReactNode): string {
-  return React.Children.toArray(children)
-    .map((child) => {
-      if (typeof child === "string" || typeof child === "number") return String(child);
-      if (React.isValidElement<{ children?: React.ReactNode }>(child)) {
-        return getHeadingText(child.props.children);
-      }
-      return "";
-    })
-    .join("");
-}
-
-function slugify(str: string) {
-  return str
-    .toString()
-    .toLowerCase()
-    .trim() // Remove whitespace from both ends of a string
-    .replace(/\s+/g, "-") // Replace spaces with -
-    .replace(/&/g, "-and-") // Replace & with 'and'
-    .replace(/[^\w\-]+/g, "") // Remove all non-word characters except for -
-    .replace(/\-\-+/g, "-"); // Replace multiple - with single -
-}
-
-function createHeading(level) {
-  const Heading = ({ children }) => {
-    let slug = slugify(getHeadingText(children));
-    return React.createElement(
-      `h${level}`,
-      { id: slug },
-      [
-        React.createElement("a", {
-          href: `#${slug}`,
-          key: `link-${slug}`,
-          className: "anchor",
-        }),
-      ],
-      children,
+// The # beside a heading and its table of contents link both use the ID
+// assigned by collectHeadings, so either link takes you to the same place.
+function createHeading(level: number) {
+  const Tag = (`h${level}`) as "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+  return function Heading({ id, children }: React.ComponentProps<"h2">) {
+    return (
+      <Tag id={id} className="scroll-mt-8">
+        <a href={`#${id}`} className="anchor" aria-label="Link to section" />
+        {children}
+      </Tag>
     );
   };
-
-  Heading.displayName = `Heading${level}`;
-
-  return Heading;
 }
 
 function Blockquote(props) {
   return <blockquote className="border-l-4 border-gray-300 pl-4 italic text-gray-600" {...props} />;
 }
 
+// Tell MDX which React components to use for standard tags and custom elements like <Note>.
 let components = {
   h1: createHeading(1),
   h2: createHeading(2),
@@ -150,16 +124,26 @@ let components = {
   Note,
 };
 
+// As compileMDX processes the post, collectHeadings saves each heading's title, ID and level in sections.
+// The table of contents uses the title as the link text, the ID to jump to the heading,
+// and the level to indent subsections.
 export async function CustomMDX(props: { source: string; components?: Record<string, any> }) {
+  const sections: Section[] = [];
   const { content } = await compileMDX({
     source: props.source,
     components: { ...components, ...(props.components || {}) },
     options: {
+      mdxOptions: { rehypePlugins: [() => collectHeadings(sections)] },
       blockJS: false,
       blockDangerousJS: true,
       parseFrontmatter: true,
     },
   });
 
-  return content;
+  return (
+    <div className="relative mt-8">
+      {sections.length > 0 && <TableOfContents sections={sections} />}
+      <article className="prose">{content}</article>
+    </div>
+  );
 }

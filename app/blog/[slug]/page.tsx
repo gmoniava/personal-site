@@ -92,10 +92,7 @@ export default async function Blog({ params }) {
         ))}
       </div>
       <FeaturedIn publications={post.metadata.featuredIn} limit={3} />
-      <article className="prose mt-8">
-        {/* Here goes the post itself. It is written in MDX format, so we can use the CustomMDX component to render it. */}
-        <CustomMDX source={post.content} />
-      </article>
+      <CustomMDX source={post.content} />
     </section>
   );
 }

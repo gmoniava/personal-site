@@ -204,10 +204,20 @@ table {
   overflow-wrap: anywhere;
 }
 
+/* Center wide tables until the sticky sidebar appears at 80rem. */
 @media (min-width: 1024px) {
   .prose .comparison-table {
     width: 960px;
     margin-inline: calc((100% - 960px) / 2);
+  }
+}
+
+@media (min-width: 80rem) {
+  /* Keep the table's right edge aligned with the article so it clears the sidebar.
+     Extend left until the table is 960px wide or reaches the page margin. */
+  .prose .comparison-table {
+    width: auto;
+    margin-inline: max(calc(100% - 960px), calc(50% - 50vw + 2rem)) 0;
   }
 }
 
