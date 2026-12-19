@@ -4,10 +4,14 @@ date: "2026-12-06T08:09:14Z"
 lastUpdated: "2026-12-06T08:47:51Z"
 summary: "Comparing the action prop alone with using it together with useActionState in React forms."
 tags: ["software-development", "react"]
-featuredIn: [
+featuredIn:
+  [
     { "title": "This Week in React #309", "url": "https://thisweekinreact.com/newsletter/309" },
-    # { "title": "React Digest #587", "url": "https://reactdigest.net/newsletters/2430-action-prop-with-and-without-useactionstate" },
-    # { "title": "DOU Front-end Digest #182", "url": "https://dou.ua/forums/topic/64143/" },
+    {
+      "title": "React Digest #587",
+      "url": "https://reactdigest.net/newsletters/2430-action-prop-with-and-without-useactionstate",
+    },
+    { "title": "DOU Front-end Digest #182", "url": "https://dou.ua/forums/topic/64143/" },
   ]
 ---
 
@@ -95,6 +99,7 @@ async function subscribe(email: string) {
   return { success: true as const };
 }
 ```
+
 ### Adding Client-Side Validation
 
 However, unlike in the previous post, let's also add email format validation using the following `validateEmail` helper.
@@ -111,7 +116,6 @@ So we'll keep the input uncontrolled, as in the previous example, but call `vali
 
 Both forms use `noValidate` to disable the browser's built-in submission validation so we can display our own validation messages.
 
-
 ### A Note on Server-Side Validation
 
 Since client-side validation can be bypassed, we should still call `validateEmail` on the server, for example, inside `subscribe`.
@@ -122,7 +126,6 @@ With `useActionState`, they'd be available through the state returned by the hoo
 With both approaches, we'd still need to coordinate any field error returned by the server with the client-side error we store separately in `emailFieldError`.
 
 In our example, we skip the server-side format check and only check whether the email address is already subscribed, which the client can't determine on its own. If it is, `subscribe` returns a general submission error rather than a field error.
-
 
 ## Handling Form Submission with `action` Prop Alone
 
