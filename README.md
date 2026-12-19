@@ -2,7 +2,7 @@
 
 Personal website built with Next.js App Router.
 
-_Accompanying blog [post](https://www.gmoniava.com/blog/how-i-built-this-blog-using-nextjs)._
+Accompanying blog [post](https://www.gmoniava.com/blog/how-i-built-this-blog-using-nextjs).
 
 # Getting Started
 
