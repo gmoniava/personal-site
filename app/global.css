@@ -106,20 +106,28 @@ a {
   @apply my-4 text-neutral-800 dark:text-neutral-200;
 }
 
-.prose h1 {
-  @apply font-medium tracking-tight mt-6 mb-2;
+h1 {
+  @apply text-[32px];
 }
 
-.prose h2 {
-  @apply text-[26px] font-medium tracking-tight mt-6 mb-2;
+h2 {
+  @apply text-[26px];
 }
 
-.prose h3 {
-  @apply text-[22px] font-medium tracking-tight mt-6 mb-2;
+h3 {
+  @apply text-[20px];
 }
 
-.prose h4 {
-  @apply text-lg font-medium tracking-tight mt-6 mb-2;
+h4 {
+  @apply text-[16px] font-bold;
+}
+
+.prose :is(h1, h2, h3) {
+  @apply font-medium;
+}
+
+.prose :is(h1, h2, h3, h4) {
+  @apply tracking-tight mt-6 mb-2;
 }
 
 .prose strong {
@@ -213,8 +221,4 @@ table {
 
 .title {
   /* text-wrap: balance; */
-}
-
-h1 {
-  font-size: 30px;
 }
