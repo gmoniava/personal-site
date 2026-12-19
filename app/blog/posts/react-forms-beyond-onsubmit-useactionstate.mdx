@@ -95,6 +95,7 @@ async function subscribe(email: string) {
   return { success: true as const };
 }
 ```
+### Adding Client-Side Validation
 
 However, unlike in the previous post, let's also add email format validation using the following `validateEmail` helper.
 
@@ -108,6 +109,11 @@ We could call `validateEmail` inside `subscribe`, but if we only checked the for
 
 So we'll keep the input uncontrolled, as in the previous example, but call `validateEmail` on the input's current value in the `onChange` handler. We'll store only the field’s validation error in a separate state variable called `emailFieldError`.
 
+Both forms use `noValidate` to disable the browser's built-in submission validation so we can display our own validation messages.
+
+
+### A Note on Server-Side Validation
+
 Since client-side validation can be bypassed, we should still call `validateEmail` on the server, for example, inside `subscribe`.
 If that format check fails, `subscribe` could return a general submission error, which applies to the form as a whole, or a field error, which is associated with a specific input (like the one we store in `emailFieldError`).
 
@@ -117,9 +123,8 @@ With both approaches, we'd still need to coordinate any field error returned by 
 
 In our example, we skip the server-side format check and only check whether the email address is already subscribed, which the client can't determine on its own. If it is, `subscribe` returns a general submission error rather than a field error.
 
-Both forms use `noValidate` to disable the browser's built-in submission validation so we can display our own validation messages.
 
-### Handling Form Submission with `action` Prop Alone
+## Handling Form Submission with `action` Prop Alone
 
 First, let's look at the version using the `action` prop alone.
 
@@ -222,7 +227,7 @@ export default function NewsletterForm() {
 }
 ```
 
-### Handling Form Submission Using `useActionState` and `action` Prop
+## Handling Form Submission Using `useActionState` and `action` Prop
 
 Below is an example of using `useActionState` with the `action` prop:
 
@@ -387,7 +392,7 @@ In that case, the form would still work without JavaScript, while the `onSubmit`
 
 #### Combining Server-Side and Client-Side Validation
 
-As we noted [earlier](#newsletter-form-example), the server could also validate the form fields and return field errors, which would be available through the `result` returned by `useActionState`. However, relying solely on server-side validation would mean users have to submit the form and wait for a response before seeing those errors.
+As we noted [earlier](#a-note-on-server-side-validation), the server could also validate the form fields and return field errors, which would be available through the `result` returned by `useActionState`. However, relying solely on server-side validation would mean users have to submit the form and wait for a response before seeing those errors.
 
 In this example, though, returning field errors through `useActionState` can be particularly useful because we're using a Server Function, which allows us to display those errors even without JavaScript.
 
