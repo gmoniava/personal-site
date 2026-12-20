@@ -203,7 +203,7 @@ For more options, see React’s documentation on [other ways to control form res
 
 Another difference from plain `onSubmit` is that React runs the function passed to `action` inside a Transition
 (following the [action prop pattern](https://react.dev/reference/react/useTransition#exposing-action-props-from-components)).
-This lets us use features that work with Transitions, such as optimistic updates and error boundaries.
+This lets us take advantage of the features Transitions offer.
 
 #### `useFormStatus`, `SubmitButton`, and `FormMessages`
 
@@ -398,7 +398,7 @@ This is something that `onSubmit` with `useTransition` cannot provide.
         <td>Requires a Transition</td>
         <td>Supported inside the Transition</td>
         <td>
-          Supported inside the function passed to <Code>action</Code>
+          Supported because the function passed to <Code>action</Code> runs in a Transition
         </td>
       </tr>
       <tr>
@@ -406,7 +406,7 @@ This is something that `onSubmit` with `useTransition` cannot provide.
         <td>Requires a Transition</td>
         <td>Yes, from the Transition</td>
         <td>
-          Yes, from the function passed to <Code>action</Code>
+          Yes, because the function passed to <Code>action</Code> runs in a Transition
         </td>
       </tr>
       <tr>
