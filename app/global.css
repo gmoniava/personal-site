@@ -42,6 +42,20 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* Dim only the track on hover, keeping the white handle unchanged. */
+@media (hover: hover) {
+  .theme-switch:hover .react-switch-bg {
+    filter: brightness(0.85);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .theme-switch .react-switch-bg {
+      /* Include filter alongside react-switch's inline background transition. */
+      transition: background-color 250ms, filter 200ms ease-out !important;
+    }
+  }
+}
+
 a {
   text-decoration-thickness: 1.4px;
   text-underline-offset: 2px;

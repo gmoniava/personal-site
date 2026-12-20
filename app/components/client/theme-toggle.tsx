@@ -14,23 +14,29 @@ const Toggle = (props: any) => {
 
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-      {" "}
-      <div className="text-neutral-800 dark:text-neutral-100 ">
-        {/* Using currentColor for theme consistency */}
-        <svg width="24" height="24" viewBox="0 0 64 64" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-          <circle fill="none" cx="32" cy="32" r="12" stroke="currentColor" strokeWidth="4" />
-          <line x1="32" y1="4" x2="32" y2="14" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-          <line x1="32" y1="50" x2="32" y2="60" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-          <line x1="4" y1="32" x2="14" y2="32" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-          <line x1="50" y1="32" x2="60" y2="32" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-          <line x1="12" y1="12" x2="20" y2="20" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-          <line x1="44" y1="44" x2="52" y2="52" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-          <line x1="12" y1="52" x2="20" y2="44" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-          <line x1="44" y1="20" x2="52" y2="12" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-        </svg>
-      </div>
+      <svg
+        aria-hidden="true"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        className="text-neutral-800 transition-colors duration-300 dark:text-neutral-100"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      >
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+      </svg>
+      {/* A 15px handle leaves a 2px gap inside the 19px track. */}
       <Switch
-        height={15}
+        aria-label="Dark mode"
+        className="theme-switch"
+        offColor="#888888"
+        onColor="#008800"
+        width={60}
+        height={19}
+        handleDiameter={15}
         uncheckedIcon={false}
         checkedIcon={false}
         onChange={(value) => {
@@ -38,20 +44,19 @@ const Toggle = (props: any) => {
         }}
         checked={theme === "dark" ? true : false}
       />
-      <div className="text-neutral-800 dark:text-neutral-100">
-        {/* Using currentColor for theme consistency */}
-        <svg width="24" height="24" viewBox="0 0 64 64" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-          <path
-            transform="translate(2,0) rotate(20 32 32)"
-            d="M41 32a19 19 0 1 1-24-15 13 13 0 1 0 24 15z"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="4"
-            strokeLinejoin="round"
-            strokeLinecap="round"
-          />
-        </svg>
-      </div>
+      <svg
+        aria-hidden="true"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        className="text-neutral-800 transition-colors duration-300 dark:text-neutral-100"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      >
+        <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z" />
+      </svg>
     </div>
   );
 };
