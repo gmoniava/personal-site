@@ -126,7 +126,9 @@ As the [React docs](https://react.dev/reference/react-dom/client/hydrateRoot#sup
 
 ## My Case: Sidebar State
 
-I encountered a hydration mismatch error while building a [full-stack movie app with Next.js and PostgreSQL](/blog/full-stack-movie-app).
+I encountered hydration mismatch errors in several places while building a [full-stack movie app with Next.js and PostgreSQL](/blog/full-stack-movie-app).
+We'll focus on the sidebar state first and look at a couple of related issues later.
+
 In that app, I store whether the sidebar is open or closed in local storage
 and use that state in components such as [`(main)/layout.tsx`](<https://github.com/gmoniava/movie-app/blob/main/src/app/(main)/layout.tsx>).
 
