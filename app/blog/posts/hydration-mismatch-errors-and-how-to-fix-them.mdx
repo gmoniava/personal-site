@@ -266,9 +266,9 @@ content wrapped by that layout. The toggle appears slightly later, but that is a
 
 #### Theme Initialization
 
-`next-themes` also helps prevent theme flickering by injecting a script near the beginning of the HTML document,
+`next-themes` also helps prevent theme flickering by injecting an inline script,
 similar to the approach we used for the sidebar earlier in this post. Depending on the setup, the script adds a class
-or data attribute to the `<html>` tag before hydration. Since this changes the server-rendered HTML, I added
+or data attribute to the `<html>` element before hydration. Since this changes the server-rendered HTML, I added
 `suppressHydrationWarning` to the `<html>` element, following the
 [next-themes recommendation](https://github.com/pacocoursey/next-themes#with-app).
 
