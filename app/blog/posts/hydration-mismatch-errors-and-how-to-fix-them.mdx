@@ -51,23 +51,24 @@ the HTML produced on the server may differ from the in-memory render created dur
 ### Render `null` or a Skeleton Until the Component Mounts
 
 One common solution is to render nothing on the server and on the first client render,
-then show the real content after the component mounts:
+then show the real content after the component mounts. For example, suppose a parent passes
+`'en'` as the `language` prop on the server but `'es'` on the client based on the user's saved preference.
 
 ```jsx
 import { useState, useEffect } from 'react'
 
-export default function Greeting({ isLoggedIn }) {
+export default function Greeting({ language }) {
   const [isClient, setIsClient] = useState(false)
 
   useEffect(() => {
     setIsClient(true)
   }, [])
 
-  // Without this guard, the greetings would differ if isLoggedIn were
-  // false on the server and true on the first client render.
+  // Without this guard, the server would render "Hello!"
+  // and the first client render would produce "Hola!".
   if (!isClient) return null
 
-  return <h1>{isLoggedIn ? 'Welcome back!' : 'Sign in'}</h1>
+  return <h1>{language === 'es' ? 'Hola!' : 'Hello!'}</h1>
 }
 ```
 
@@ -85,30 +86,27 @@ However, the SSR trade-off remains: the real content and its children are still 
 
 ### Render the Content with a Default Value
 
-You can also render the real content right away by using the same default value on the server and during
-the initial client render. For example, say you let users choose a font size for reading articles
-and save their preference in `localStorage`.
+We can also show the greeting right away. This time, let's have `Greeting` default to English
+and read the user's saved language from `localStorage` after it mounts.
 
 ```jsx
-import { useState, useEffect } from "react";
+import { useState, useEffect } from 'react'
 
-export default function Article({ children }) {
-  const [fontSize, setFontSize] = useState("1rem");
+export default function Greeting() {
+  const [language, setLanguage] = useState('en')
 
   useEffect(() => {
-    const savedSize = localStorage.getItem("font-size");
-    if (savedSize) setFontSize(savedSize);
-  }, []);
+    const savedLanguage = localStorage.getItem('language')
+    if (savedLanguage) setLanguage(savedLanguage)
+  }, [])
 
-  return <article style={{ fontSize }}>{children}</article>;
+  return <h1>{language === 'es' ? 'Hola!' : 'Hello!'}</h1>
 }
 ```
 
-Both the server and the client initially use `1rem`, avoiding a hydration mismatch.
-Unlike returning `null` or a skeleton, this approach
-keeps the article's text in the server-rendered HTML, so users can read it before hydration.
-
-Once the component mounts, `useEffect` reads the saved font size and applies it if the user has chosen one.
+The server and the client both render `Hello!` initially, so users can see the greeting before
+hydration and React can hydrate it without a mismatch. If the saved language is `'es'`,
+the effect updates the greeting to `Hola!` after the component mounts.
 
 This works well if it's OK for users to briefly see the default value. With a theme preference, though,
 someone who chose dark mode might see a flash of light mode before the saved theme takes effect.
