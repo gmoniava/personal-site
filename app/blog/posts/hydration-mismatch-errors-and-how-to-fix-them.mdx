@@ -16,25 +16,22 @@ featuredIn:
 ---
 
 In this post, we'll look at hydration mismatch errors in React apps that
-use server-side rendering, how to fix them, and how to prevent UI flickering. But first, let's cover what hydration is. We'll use Next.js here.
+use server-side rendering (SSR), how to fix them, and how to prevent UI flickering. But first, let's cover what hydration is.
 
-In a Next.js app, when you visit a page built with Client Components using server-side rendering (SSR),
-those components are pre-rendered on the server and the resulting HTML is sent to the client.
+When you visit a server-rendered React app, React renders the page on the server and sends the resulting HTML to the browser.
 
-This HTML contains the content and structure of the page but without the JavaScript logic that makes it interactive;
-the JavaScript required for Client Components is downloaded later.
-The reason this is done is to give the user something meaningful to look at as quickly as possible.
+This allows the browser to display the content before the JavaScript required to make it interactive has finished loading.
+The idea is to give the user something meaningful to look at as quickly as possible.
 
-Once this initial HTML arrives in the browser, React runs JavaScript for the Client Components to make them
-fully interactive - a process called hydration.
+Once the JavaScript loads, React makes the existing HTML interactive. This process is called hydration.
 
-For Server Components, however, the story is different:
-they are fully rendered on the server (using special data format) and their JavaScript is never sent to the client.
+In frameworks that support React Server Components, such as Next.js with the App Router, only Client Components are hydrated.
+Server Components run exclusively on the server, and their JavaScript is never sent to the browser.
 
 Hydration on the client mainly happens in two steps:
 
-- React uses the same component tree that was used during SSR and renders it again
-  on the client in memory (no DOM nodes are generated) and then checks that this output matches the HTML sent from the server.
+- React builds an in-memory representation of what the UI should look like on the client
+  and compares it with the HTML generated on the server.
   The reason why such a check is performed is explained in the [docs](https://react.dev/reference/react-dom/client/hydrateRoot):
 
   > This is important for the user experience. The user will spend some time looking at the server-generated HTML before your JavaScript code loads. Server rendering creates an illusion that the app loads faster by showing the HTML snapshot of its output. Suddenly showing different content breaks that illusion. This is why the server render output must match the initial render output on the client.
