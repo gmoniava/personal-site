@@ -53,21 +53,22 @@ the HTML produced on the server may differ from the in-memory render created dur
 One common solution is to render nothing on the server and on the first client render,
 then show the real content after the component mounts:
 
-```
+```jsx
 import { useState, useEffect } from 'react'
 
-export default function SampleComponent() {
+export default function Greeting({ isLoggedIn }) {
   const [isClient, setIsClient] = useState(false)
 
   useEffect(() => {
     setIsClient(true)
   }, [])
 
-  if (!isClient) return null;
+  // Without this guard, the greetings would differ if isLoggedIn were
+  // false on the server and true on the first client render.
+  if (!isClient) return null
 
-  return <h1>{new Date().toLocaleString()}</h1>
+  return <h1>{isLoggedIn ? 'Welcome back!' : 'Sign in'}</h1>
 }
-
 ```
 
 This works because `useEffect` only runs on the client. On the server
