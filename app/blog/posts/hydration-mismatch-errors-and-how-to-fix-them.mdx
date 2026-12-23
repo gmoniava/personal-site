@@ -232,6 +232,8 @@ function InlineScript() {
 
 The `InlineScript` component is then rendered in `Layout`.
 
+By the way, this might not work as nicely with the [render-null or skeleton approach](#render-null-or-a-skeleton-until-the-component-mounts), since the real elements aren't there for the script to target until React renders them.
+
 ### Use the Same State in React
 
 In `Layout`, this is how we read the initial sidebar state now:
@@ -277,12 +279,7 @@ or data attribute to the `<html>` element before hydration. Since this changes t
 The mobile sidebar also needed a dark backdrop. Conditionally rendering it based on the saved sidebar state could
 cause the same hydration mismatch described earlier.
 
-We could have used the `useIsClient` hook described earlier to render the backdrop only after the component mounts.
-This would have avoided the hydration mismatch, but the backdrop could have appeared a moment after the sidebar,
-causing a flicker.
-
-Another option was to always render the backdrop and have the inline script
-and React update a separate class to control its visibility, just as we did for the sidebar.
+We could have handled it the same way as the sidebar: always render the backdrop, and have the inline script and React update a class that controls its visibility.
 
 Instead, I decided to use CSS to make the backdrop follow the sidebar’s existing `left-0` class,
 which the inline script already updates.
