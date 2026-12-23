@@ -25,24 +25,24 @@ The idea is to give the user something meaningful to look at as quickly as possi
 
 Once the JavaScript loads, React makes the existing HTML interactive. This process is called hydration.
 
-In frameworks that support React Server Components, such as Next.js with the App Router, only Client Components are hydrated.
+In frameworks that support [React Server Components](https://react.dev/reference/rsc/server-components), such as Next.js with the App Router, only Client Components are hydrated.
 Server Components run exclusively on the server, and their JavaScript is never sent to the browser.
 
 Hydration on the client mainly happens in two steps:
 
 - React builds an in-memory representation of what the UI should look like on the client
   and compares it with the HTML generated on the server.
-  The reason why such a check is performed is explained in the [docs](https://react.dev/reference/react-dom/client/hydrateRoot):
+  The [React docs](https://react.dev/reference/react-dom/client/hydrateRoot) explain why this matters:
 
   > This is important for the user experience. The user will spend some time looking at the server-generated HTML before your JavaScript code loads. Server rendering creates an illusion that the app loads faster by showing the HTML snapshot of its output. Suddenly showing different content breaks that illusion. This is why the server render output must match the initial render output on the client.
 
-- React will make the HTML sent by the server interactive (e.g. attach event listeners).
+- React makes the HTML sent by the server interactive (e.g. by attaching event listeners).
 
 A hydration mismatch error happens when the first step above is not satisfied:
 the HTML produced on the server doesn’t match what React renders in memory on the client during hydration.
 
-One of the reasons why such error may happen is if your rendering process
-is based on information that is only available on the client side (for example local storage).
+One reason this error can happen is that your rendering process
+relies on information that's only available on the client side (for example, local storage).
 But there can also be other reasons. During SSR such client information is not available, so
 the HTML produced on the server may differ from the in-memory render created during hydration on the client.
 
