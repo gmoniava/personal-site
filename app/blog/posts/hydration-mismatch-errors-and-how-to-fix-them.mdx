@@ -56,18 +56,18 @@ then show the real content after the component mounts.
 ```jsx
 import { useState, useEffect } from "react";
 
-export default function Greeting({ language }) {
+export default function Theme({ theme }) {
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
   }, []);
 
-  // Without this guard, the server would render "Hello!"
-  // and the first client render would produce "Hola!".
+  // Without this guard, the server would render "Light"
+  // and the first client render would produce "Dark".
   if (!isClient) return null;
 
-  return <h1>{language === "es" ? "Hola!" : "Hello!"}</h1>;
+  return <h1>{theme === "light" ? "Light" : "Dark"}</h1>;
 }
 ```
 
@@ -91,25 +91,25 @@ the initial client render.
 ```jsx
 import { useState, useEffect } from "react";
 
-export default function Greeting() {
-  const [language, setLanguage] = useState("en");
+export default function Theme() {
+  const [theme, setTheme] = useState("light");
 
   useEffect(() => {
-    const savedLanguage = localStorage.getItem("language");
-    if (savedLanguage) setLanguage(savedLanguage);
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme) setTheme(savedTheme);
   }, []);
 
-  return <h1>{language === "es" ? "Hola!" : "Hello!"}</h1>;
+  return <h1>{theme === "light" ? "Light" : "Dark"}</h1>;
 }
 ```
 
-The server and the client both render `Hello!` initially, so users can see the greeting before
-hydration and React can hydrate it without a mismatch. If the saved language is `'es'`,
-the effect updates the greeting to `Hola!` after the component mounts.
+The server and the client both render `Light` initially, so users can see the theme label before
+hydration and React can hydrate it without a mismatch. If the saved theme is `"dark"`,
+the effect updates the label to `Dark` after the component mounts.
 
-This approach works well if it's OK for users to briefly see the default value. A single greeting
-changing language might go unnoticed, but an entire page switching from English to Spanish would be
-much more noticeable.
+This approach works well if it's OK for users to briefly see the default value. A label changing
+from `Light` to `Dark` might go unnoticed, but an entire page switching from light to dark mode
+would be much more noticeable.
 
 ### Suppress an Unavoidable Hydration Warning
 
