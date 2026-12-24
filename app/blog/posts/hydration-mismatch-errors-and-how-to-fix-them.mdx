@@ -63,8 +63,8 @@ export default function Theme({ theme }) {
     setIsClient(true);
   }, []);
 
-  // Without this guard, the server would render "Light"
-  // and the first client render would produce "Dark".
+  // Without this guard, the server could render "Light"
+  // and the first client render could produce "Dark".
   if (!isClient) return null;
 
   return <h1>{theme === "light" ? "Light" : "Dark"}</h1>;
