@@ -109,21 +109,18 @@ function validateEmail(email: string): string | null {
 
 We could call `validateEmail` inside `subscribe`, but if we only checked the format there, users would have to submit the form and wait for a response to find out they'd made a typo.
 
-So we'll keep the input uncontrolled, as in the previous example, but call `validateEmail` on the input's current value in the `onChange` handler. We'll store the field’s validation error in a separate state variable called `emailFieldError`.
+So let's validate the email format on the client as the user types. We'll keep the input uncontrolled, as in the previous example, and call `validateEmail` on its current value in the `onChange` handler. We'll store any validation error in a separate state variable called `emailFieldError`.
 
 Both forms use `noValidate` to disable the browser's built-in submission validation so we can display our own validation messages.
 
 ### A Note on Server-Side Validation
 
 Since client-side validation can be bypassed, we should still call `validateEmail` on the server, for example, inside `subscribe`.
-If that format check fails, `subscribe` could return a *general submission error*, which applies to the form as a whole, or a *field error*, which is associated with a specific input (like the one we store in `emailFieldError`).
+If that format check fails, `subscribe` could return a *general form error*, which applies to the form as a whole, or a *field error*, which is associated with a specific input (like the one we store in `emailFieldError`).
 
-In the approach that uses the `action` prop alone, we could store the server's errors in `useState`.
-With `useActionState`, those errors could be available through the state returned by the hook.
+If the server returns a field error, we'd need to coordinate it with the client-side error we store in `emailFieldError`.
 
-With either approach, if the server returns field errors, we'd need to coordinate them with the client-side error we store in `emailFieldError`.
-
-In our example, we skip the server-side format check and only check whether the email address is already subscribed, which the client can't determine on its own. If it is, `subscribe` returns a general submission error rather than a field error.
+In our example, we skip the server-side format check and only check whether the email address is already subscribed, which the client can't determine on its own. If it is, `subscribe` returns a general form error rather than a field error.
 
 ## Handling Form Submission with `action` Prop Alone
 
