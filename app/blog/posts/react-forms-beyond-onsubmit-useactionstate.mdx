@@ -111,7 +111,11 @@ We could call `validateEmail` inside `subscribe`, but if we only checked the for
 
 So let's validate the email format on the client as the user types. We'll keep the input uncontrolled, as in the previous example, and call `validateEmail` on its current value in the `onChange` handler. We'll store any validation error in a separate state variable called `emailFieldError`.
 
-Both forms use `noValidate` to disable the browser's built-in submission validation so we can display our own validation messages.
+We use `noValidate` to prevent the browser's built-in validation, triggered by
+attributes such as `required` and `type="email"`, from blocking form submission
+and displaying its own validation messages.
+These attributes still have other benefits. For example, `required` lets
+screen readers announce that the email field is required.
 
 ### A Note on Server-Side Validation
 
@@ -205,6 +209,7 @@ export default function NewsletterForm() {
         id="email"
         type="email"
         name="email"
+        required
         onChange={handleChange}
         placeholder="Enter your email"
         aria-invalid={Boolean(emailFieldError)}
@@ -272,6 +277,7 @@ export default function NewsletterForm() {
         id="email"
         type="email"
         name="email"
+        required
         onChange={handleChange}
         placeholder="Enter your email"
         aria-invalid={Boolean(emailFieldError)}
@@ -369,7 +375,7 @@ export default function NewsletterForm() {
   return (
     <form action={dispatchAction} noValidate>
       <label htmlFor="email">Email</label>
-      <input id="email" type="email" name="email" />
+      <input id="email" type="email" name="email" required />
       <button type="submit">Subscribe</button>
 
       {/* These result messages appear even without JavaScript. */}
