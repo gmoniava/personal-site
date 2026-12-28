@@ -7,7 +7,7 @@ export default function Page() {
     <div>
       <h1 className="mb-4 font-semibold">Hi, I’m Giorgi.</h1>
       <p className="mb-4 leading-relaxed">
-        I’m a software developer based in Tbilisi, Georgia, with over a decade of experience in front-end development.
+         I'm a software developer based in Tbilisi, Georgia, with over a decade of experience in front-end development. I also hold an MSc in Computer Science and Engineering (Information Security Technology track) from Eindhoven University of Technology (TU/e).
       </p>
       <p className="mb-4 leading-relaxed">
         For now, this site is mainly a blog where I write mostly about software development.
