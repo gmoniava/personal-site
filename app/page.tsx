@@ -1,6 +1,6 @@
 import Link from "next/link";
 import ClientSideEmail from "app/components/client/client-side-email";
-import ExternalLinkIcon from "app/components/external-link-icon";
+import ExternalLink from "app/components/external-link";
 
 export default function Page() {
   return (
@@ -34,22 +34,9 @@ export default function Page() {
       </p>
       <ClientSideEmail />
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-        {[
-          { label: "GitHub", href: "https://github.com/gmoniava" },
-          { label: "LinkedIn", href: "https://www.linkedin.com/in/giorgi-moniava-1797a42" },
-          { label: "Stack Overflow", href: "https://stackoverflow.com/users/3963067/gmoniava" },
-        ].map(({ label, href }) => (
-          <a
-            key={label}
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-0.5 text-blue-600 dark:text-blue-400 underline"
-          >
-            {label}
-            <ExternalLinkIcon />
-          </a>
-        ))}
+        <ExternalLink href="https://github.com/gmoniava">GitHub</ExternalLink>
+        <ExternalLink href="https://www.linkedin.com/in/giorgi-moniava-1797a42">LinkedIn</ExternalLink>
+        <ExternalLink href="https://stackoverflow.com/users/3963067/gmoniava">Stack Overflow</ExternalLink>
       </div>
     </div>
   );

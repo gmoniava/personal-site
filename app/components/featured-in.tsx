@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import ExternalLinkIcon from "./external-link-icon";
+import ExternalLink from "./external-link";
 
 export type Publication = { title: string; url: string };
 
@@ -30,15 +30,7 @@ export default function FeaturedIn({ publications, limit }: FeaturedInProps) {
         {visiblePublications.map((feature, index) => (
           <span key={feature.url}>
             {index > 0 && " & "}
-            <a
-              href={feature.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-0.5 text-blue-600 dark:text-blue-400 underline transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-            >
-              {feature.title}
-              <ExternalLinkIcon />
-            </a>
+            <ExternalLink href={feature.url}>{feature.title}</ExternalLink>
           </span>
         ))}
         {hiddenCount > 0 && (
