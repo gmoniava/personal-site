@@ -51,7 +51,9 @@ html {
   @media (prefers-reduced-motion: no-preference) {
     .theme-switch .react-switch-bg {
       /* Include filter alongside react-switch's inline background transition. */
-      transition: background-color 250ms, filter 200ms ease-out !important;
+      transition:
+        background-color 250ms,
+        filter 200ms ease-out !important;
     }
   }
 }
@@ -91,6 +93,26 @@ a {
 
 .prose a code {
   @apply text-blue-600 dark:text-blue-400;
+}
+
+/* Inside articles, .prose a is more specific than .link-soft-blue.
+   To override it, change the selector below to a.link-soft-blue.
+   Use className="link-soft-blue" in JSX. */
+.link-soft-blue {
+  text-decoration-line: underline;
+  color: color-mix(
+    in oklab,
+    var(--color-blue-600) 75%,
+    var(--color-neutral-600)
+  );
+}
+
+.dark .link-soft-blue {
+  color: color-mix(
+    in oklab,
+    var(--color-blue-400) 75%,
+    var(--color-neutral-400)
+  );
 }
 
 .prose pre {
