@@ -20,7 +20,7 @@ use server-side rendering (SSR), how to fix them, and how to prevent UI flickeri
 
 When you visit a server-rendered React app, React renders the page on the server and sends the resulting HTML to the browser.
 
-This allows the browser to display the content before the JavaScript required to make it interactive has finished loading.
+This lets the browser show the content while the JavaScript that makes it interactive is still loading.
 The idea is to give the user something meaningful to look at as quickly as possible.
 
 Once the JavaScript loads, React makes the existing HTML interactive. This process is called hydration.
@@ -139,7 +139,7 @@ export default function Layout() {
   // I don't recommend this approach. It can cause hydration errors.
   // Also IMHO reading localStorage here makes the initializer function impure.
   // Based on the docs, that function should be pure.
-  const [showSidebar, setShowSidebar] = useState(() => {
+  const [showSidebar, setShowSideBar] = useState(() => {
     if (typeof window === "undefined") return false; // SSR fallback
     const stored = localStorage.getItem("movie-app-sidebar");
     return stored ? JSON.parse(stored) : false;
@@ -168,13 +168,13 @@ from the `useState` initializer into `useEffect`.
 
 ```
 export default function Layout() {
-  const [showSidebar, setShowSidebar] = useState(false);
+  const [showSidebar, setShowSideBar] = useState(false);
 
   // Read localStorage after the component mounts
   useEffect(() => {
     const stored = localStorage.getItem("movie-app-sidebar");
     if (stored) {
-      setShowSidebar(JSON.parse(stored));
+      setShowSideBar(JSON.parse(stored));
     }
   }, []);
 
