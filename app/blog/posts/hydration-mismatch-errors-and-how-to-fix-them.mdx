@@ -20,7 +20,7 @@ use server-side rendering (SSR), how to fix them, and how to prevent UI flickeri
 
 When you visit a server-rendered React app, React renders the page on the server and sends the resulting HTML to the browser.
 
-This allows the browser to display the content before the JavaScript required to make it interactive has finished loading.
+This lets the browser show the content while the JavaScript that makes it interactive is still loading.
 The idea is to give the user something meaningful to look at as quickly as possible.
 
 Once the JavaScript loads, React makes the existing HTML interactive. This process is called hydration.
