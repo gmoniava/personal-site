@@ -9,9 +9,6 @@ export default function Page() {
       <p className="mb-4 leading-relaxed">
          I'm a software developer based in Tbilisi, Georgia, with over a decade of experience in front-end development. I also hold an MSc in Computer Science and Engineering (Information Security Technology track) from Eindhoven University of Technology (TU/e).
       </p>
-      <p className="mb-4 leading-relaxed">
-        For now, this site is mainly a blog where I write mostly about software development.
-      </p>
       <p className="mb-8">
         <Link href="/blog" className="inline-flex items-center gap-0.5 text-link">
           Read my blog
