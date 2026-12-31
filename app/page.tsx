@@ -13,7 +13,7 @@ export default function Page() {
         For now, this site is mainly a blog where I write mostly about software development.
       </p>
       <p className="mb-8">
-        <Link href="/blog" className="inline-flex items-center gap-0.5 text-blue-600 dark:text-blue-400 underline">
+        <Link href="/blog" className="inline-flex items-center gap-0.5 text-link">
           Read my blog
           <svg
             width="12"

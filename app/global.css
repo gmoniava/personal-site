@@ -64,6 +64,32 @@ a {
   text-decoration-skip-ink: none;
 }
 
+:root {
+  --link-default: var(--color-blue-600);
+  --link-soft-blue: color-mix(
+    in oklab,
+    var(--link-default) 75%,
+    var(--color-neutral-600)
+  );
+}
+
+.dark {
+  /* Set --link-soft-blue to any CSS color here to change only dark mode. */
+  --link-default: var(--color-blue-400);
+  --link-soft-blue: color-mix(
+    in oklab,
+    var(--link-default) 75%,
+    var(--color-neutral-400)
+  );
+}
+
+.text-link,
+.prose a {
+  text-decoration-line: underline;
+  /* Use var(--link-default) for standard blue or any CSS color, e.g. #db2777. */
+  color: var(--link-default);
+}
+
 .prose .anchor {
   @apply absolute invisible no-underline;
 
@@ -88,31 +114,11 @@ a {
 }
 
 .prose a {
-  @apply underline transition-all text-blue-600 dark:dark:text-blue-400;
+  @apply transition-all;
 }
 
 .prose a code {
-  @apply text-blue-600 dark:text-blue-400;
-}
-
-/* Inside articles, .prose a is more specific than .link-soft-blue.
-   To override it, change the selector below to a.link-soft-blue.
-   Use className="link-soft-blue" in JSX. */
-.link-soft-blue {
-  text-decoration-line: underline;
-  color: color-mix(
-    in oklab,
-    var(--color-blue-600) 75%,
-    var(--color-neutral-600)
-  );
-}
-
-.dark .link-soft-blue {
-  color: color-mix(
-    in oklab,
-    var(--color-blue-400) 75%,
-    var(--color-neutral-400)
-  );
+  color: inherit;
 }
 
 .prose pre {
