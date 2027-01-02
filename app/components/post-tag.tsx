@@ -1,17 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import { topics } from "app/topics";
 
 export default function PostTag({ tag, onTagClick }: { tag: string; onTagClick?: (tag: string) => void }) {
+  const label = topics.find((topic) => topic.value === tag)?.label ?? tag;
+
   return (
     <Link
       href={`/blog?tags=${encodeURIComponent(tag)}`}
-      // On the Blog page, clicking a tag should update the filter without navigating.
-      // But someone holding Ctrl/Cmd wants to open the link in a new tab instead.
-      // Calling preventDefault() would stop that, so we only cancel normal clicks.
-      // Outside the Blog page, no filter handler is supplied and the link works normally.
+      // On the Blog page, clicking a tag filters the posts in place.
+      // On other pages, it opens the Blog page with that tag selected.
+      //
+      // In both cases, Ctrl/Cmd + click should still open a new tab.
       onClick={(event) => {
-        // Only intercept the click if a filter handler exists and the event hasn't already been handled.
+        // If onTagClick is missing, follow the link.
+        // If another handler already canceled the click, leave it alone.
         if (!onTagClick || event.defaultPrevented) return;
 
         // button === 0 means the main mouse button (usually left-click).
@@ -27,10 +31,10 @@ export default function PostTag({ tag, onTagClick }: { tag: string; onTagClick?:
         event.preventDefault();
         onTagClick(tag);
       }}
-      aria-label={`View posts tagged ${tag}`}
+      aria-label={`View posts tagged ${label}`}
       className="rounded-lg bg-zinc-100 px-2.5 py-0.5 text-[13px] text-zinc-600 transition-colors duration-150 hover:bg-zinc-200 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 dark:hover:text-zinc-100 motion-reduce:transition-none"
     >
-      {tag}
+      {label}
     </Link>
   );
 }
